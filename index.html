@@ -120,7 +120,7 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
     <button id="mZwo">Antrenman<br>(ZWO)</button>
   </div>
 </section>
-<div id="msg">Başlamak için aşağıdan trainer ve nabız bandını bağla.</div>
+<div id="msg">Başlamak için aşağıdan trainer’ı bağla. Nabız bandı yoksa manuel güç modunda çalışır.</div>
 
 <details class="fold" id="zdet">
 <summary>Antrenman (ZWO)</summary>
@@ -465,7 +465,8 @@ document.addEventListener('visibilitychange', () => {
 });
 async function startSession() {
   if (!S.cp) { msg('Önce aşağıdan trainer’ı bağla.', true); toEl('conn'); return; }
-  if (S.mode === 'auto' && !S.hr) { msg('Otomatik mod için nabız bandını bağla (aşağıda).', true); toEl('conn'); return; }
+  let noHr = false;
+  if (S.mode === 'auto' && !S.hr) { noHr = true; setMode('man'); }   // nabız yoksa manuel güç moduna geç
   if (S.mode === 'zwo' && !S.z) { msg('Önce ZWO dosyası yükle.', true); toEl('zpanel'); return; }
   const resume = S.mode === 'zwo' && S.zt > 0 && S.zt < S.z.total;
   if (!resume) { S.el = 0; S.hist = []; if (S.mode === 'zwo') S.zt = 0; }
@@ -479,7 +480,8 @@ async function startSession() {
   S.running = true; S.lastCtl = Date.now(); S.lastTick = Date.now();
   lockScreen();
   $('bGo').textContent = 'Durdur'; $('bGo').className = 'stop big';
-  msg(S.mode === 'auto' ? 'Başladı. Isınma boyunca güç sabit.'
+  msg(noHr ? 'Nabız verisi yok – manuel güç modunda başladı. Gücü + / − ile ayarla.'
+    : S.mode === 'auto' ? 'Başladı. Isınma boyunca güç sabit.'
     : S.mode === 'zwo' ? (resume ? 'Antrenman kaldığı yerden devam ediyor.' : 'Antrenman başladı.')
     : 'Başladı. Gücü + / − ile ayarla.');
 }
