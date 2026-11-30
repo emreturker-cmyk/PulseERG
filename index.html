@@ -2,105 +2,137 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nabız ERG – Direto XR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1e29">
+<title>Nabız ERG</title>
 <style>
 :root{
   color-scheme:dark;
   --bg:#0f1e29; --panel:#172b39; --line:#27414f; --text:#e9f1f4; --mute:#8aa3b0;
   --hr:#ff7f8f; --pw:#6cc8ff; --tg:#ffd36a; --ok:#6fe0a8; --bad:#ff6b6b;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding:max(16px,env(safe-area-inset-top)) 16px 40px;max-width:980px;margin:0 auto}
-h1{font-size:1.25rem;margin:4px 0 14px;font-weight:650;letter-spacing:.2px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+body{padding:max(14px,env(safe-area-inset-top)) 14px max(32px,env(safe-area-inset-bottom));max-width:600px;margin:0 auto}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button:hover{border-color:var(--mute)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pw);outline-offset:2px}
-button.primary{background:var(--pw);color:#07202e;border-color:var(--pw);font-weight:650}
-button.stop{background:var(--bad);color:#2a0707;border-color:var(--bad);font-weight:650}
-button:disabled{opacity:.45;cursor:not-allowed}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block;margin-right:8px}
-.dot.on{background:var(--ok)}
-.conn{display:flex;align-items:center;gap:6px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.stat small{color:var(--mute);display:block}
-.stat b{font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
-.stat.hr b{color:var(--hr);font-size:3.4rem}
-.stat.hr{grid-column:span 2}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pw);outline-offset:2px}
+button.primary{background:var(--pw);color:#07202e;border-color:var(--pw);font-weight:700}
+button.stop{background:var(--bad);color:#2a0707;border-color:var(--bad);font-weight:700}
+
+/* üst başlık */
+.top{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 12px}
+h1{font-size:1.3rem;margin:0;font-weight:650}
+.time{color:var(--mute)}
+.time b{color:var(--text);font-size:1.3rem;font-variant-numeric:tabular-nums;margin-left:6px}
+
+/* nabız – ölçülen güç – kadans */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;min-width:0}
+.stat small{color:var(--mute);font-size:.82rem;display:block}
+.stat b{display:block;font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat em{display:block;font-style:normal;color:var(--mute);font-size:.8rem;white-space:nowrap}
+.stat.hr b{color:var(--hr)}
 .stat.pw b{color:var(--pw)}
-.stat.tg b{color:var(--tg)}
-.stat span{color:var(--mute);margin-left:4px;font-size:.95rem}
-canvas{width:100%;height:240px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:block}
-.legend{color:var(--mute);font-size:.88rem;margin:8px 2px 0}
+
+/* hedef alanı */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.target{margin:12px 0}
+.cap{color:var(--mute);font-size:.88rem;margin-bottom:8px}
+.digits{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.col button{height:56px;font-size:1.7rem;line-height:1;padding:0}
+.dg{height:80px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:700;
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums}
+.unit{color:var(--mute);font-size:1rem}
+.target.auto .dg{color:var(--hr)}
+.target.man .dg{color:var(--tg)}
+
+/* başlat / mod */
+.actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.big{min-height:66px;font-size:1.2rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:transparent;line-height:1.25;padding:8px 6px}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.act{background:var(--pw);color:#07202e;font-weight:700}
+#msg{margin:12px 2px 0;min-height:1.5em;color:var(--tg);font-size:.95rem}
+
+/* aşağı: grafik, ayarlar, bağlantı */
+.sec{color:var(--mute);font-size:.9rem;margin:28px 2px 8px}
+canvas{width:100%;height:220px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:block}
+.legend{color:var(--mute);font-size:.86rem;margin:8px 2px 10px}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 6px 0 12px;border-radius:2px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:transparent}
-.seg button.act{background:var(--pw);color:#07202e;font-weight:650}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
-label{display:block;color:var(--mute);font-size:.88rem}
+.legend i:first-child{margin-left:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+label{display:block;color:var(--mute);font-size:.86rem}
 input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-#msg{margin:14px 2px;min-height:1.5em;color:var(--tg)}
-.manual{display:none;margin-top:14px}
-.manual.show{display:flex}
-@media(max-width:520px){.stat.hr{grid-column:span 1}.stat b{font-size:2rem}.stat.hr b{font-size:2.6rem}}
+.crow{display:flex;align-items:center;gap:12px;margin:8px 0}
+.crow button{min-width:170px}
+.conn{display:flex;align-items:center;gap:8px;color:var(--mute);min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--ok)}
 </style>
 </head>
 <body>
-<h1>Nabız ERG – Elite Direto XR</h1>
 
-<div class="row">
-  <button id="bTr">Trainer bağla</button>
-  <span class="conn"><span class="dot" id="dTr"></span><span id="nTr">bağlı değil</span></span>
-  <button id="bHr">Nabız bandı bağla</button>
-  <span class="conn"><span class="dot" id="dHr"></span><span id="nHr">bağlı değil</span></span>
-</div>
+<header class="top">
+  <h1>Nabız ERG</h1>
+  <div class="time">Süre <b id="vTm">0:00</b></div>
+</header>
 
-<div class="stats">
-  <div class="stat hr"><small>Nabız</small><b id="vHr">--</b><span>bpm</span></div>
-  <div class="stat pw"><small>Ölçülen güç</small><b id="vPw">--</b><span>W</span></div>
-  <div class="stat tg"><small>Hedef güç</small><b id="vTg">--</b><span>W</span></div>
-  <div class="stat"><small>Kadans</small><b id="vCad">--</b><span>rpm</span></div>
-  <div class="stat"><small>Hız</small><b id="vSp">--</b><span>km/s</span></div>
-  <div class="stat"><small>Süre</small><b id="vTm">0:00</b></div>
-</div>
+<section class="trio">
+  <div class="stat hr"><small>Nabız</small><b id="vHr">--</b><em>bpm</em></div>
+  <div class="stat pw"><small>Ölçülen güç</small><b id="vPw">--</b><em id="vTg">W · hedef --</em></div>
+  <div class="stat"><small>Kadans</small><b id="vCad">--</b><em>rpm</em></div>
+</section>
 
+<section class="panel target auto" id="targetPanel">
+  <div class="cap" id="tCap">Hedef nabız</div>
+  <div class="digits">
+    <div class="col"><button data-d="100" aria-label="100 artır">+</button><div class="dg" id="g2">1</div><button data-d="-100" aria-label="100 azalt">−</button></div>
+    <div class="col"><button data-d="10" aria-label="10 artır">+</button><div class="dg" id="g1">4</div><button data-d="-10" aria-label="10 azalt">−</button></div>
+    <div class="col"><button data-d="1" aria-label="1 artır">+</button><div class="dg" id="g0">0</div><button data-d="-1" aria-label="1 azalt">−</button></div>
+    <div class="unit" id="tUnit">bpm</div>
+  </div>
+</section>
+
+<section class="actions">
+  <button id="bGo" class="primary big">Başlat</button>
+  <div class="seg" role="group" aria-label="Mod">
+    <button id="mAuto" class="act">Nabıza<br>göre</button>
+    <button id="mMan">Manuel<br>sabit güç</button>
+  </div>
+</section>
+<div id="msg">Başlamak için aşağıdan trainer ve nabız bandını bağla.</div>
+
+<div class="sec">Grafik</div>
 <canvas id="cv"></canvas>
 <div class="legend"><i style="background:var(--hr)"></i>nabız<i style="background:var(--pw)"></i>güç<i style="background:var(--tg)"></i>hedef güç</div>
+<button id="bCsv">CSV indir</button>
 
+<div class="sec">Ayarlar</div>
 <div class="panel">
-  <div class="row">
-    <div class="seg" role="group" aria-label="Mod">
-      <button id="mAuto" class="act">Nabıza göre otomatik</button>
-      <button id="mMan">Manuel (sabit güç)</button>
-    </div>
-    <button id="bGo" class="primary" disabled>Başlat</button>
-    <button id="bCsv">CSV indir</button>
-  </div>
-
-  <div class="row manual" id="manual">
-    <button data-d="-10">−10 W</button><button data-d="-5">−5 W</button>
-    <button data-d="5">+5 W</button><button data-d="10">+10 W</button>
-  </div>
-
   <div class="grid">
-    <label>Hedef nabız (bpm)<input type="number" id="tHR" value="140" min="60" max="210"></label>
     <label>Güvenlik üst sınırı (bpm)<input type="number" id="hrMax" value="170" min="80" max="220"></label>
-    <label>Başlangıç gücü (W)<input type="number" id="startP" value="100" min="0" max="1000"></label>
-    <label>Min güç (W)<input type="number" id="minP" value="60" min="0" max="1000"></label>
-    <label>Max güç (W)<input type="number" id="maxP" value="250" min="0" max="1500"></label>
+    <label>Başlangıç gücü (W)<input type="number" id="startP" value="100" min="0" max="999"></label>
+    <label>Min güç (W)<input type="number" id="minP" value="60" min="0" max="999"></label>
+    <label>Max güç (W)<input type="number" id="maxP" value="250" min="0" max="999"></label>
     <label>Isınma (dk, güç sabit)<input type="number" id="warm" value="5" min="0" max="30"></label>
     <label>Ayar aralığı (sn)<input type="number" id="intv" value="10" min="3" max="60"></label>
     <label>Kazanç (W/bpm)<input type="number" id="kp" value="1" min="0.1" max="5" step="0.1"></label>
     <label>Maks. adım (W)<input type="number" id="step" value="5" min="1" max="30"></label>
     <label>Ölü bölge (± bpm)<input type="number" id="dead" value="1" min="0" max="10"></label>
   </div>
+  <input type="hidden" id="tHR" value="140">
+  <input type="hidden" id="manW" value="100">
 </div>
 
-<div id="msg"></div>
+<div class="sec">Bağlantılar</div>
+<div class="panel" id="conn">
+  <div class="crow"><button id="bTr">Trainer bağla</button><span class="conn"><span class="dot" id="dTr"></span><span id="nTr">bağlı değil</span></span></div>
+  <div class="crow"><button id="bHr">Nabız bandı bağla</button><span class="conn"><span class="dot" id="dHr"></span><span id="nHr">bağlı değil</span></span></div>
+</div>
 
 <script>
 'use strict';
@@ -110,16 +142,37 @@ const S = { cp:null, trDev:null, hrDev:null, hr:null, hrTs:0, hrBuf:[], pw:null,
             target:0, running:false, mode:'auto', t0:0, lastCtl:0, hist:[], ctrlOK:false };
 const num = id => parseFloat($(id).value);
 const msg = (t, bad) => { $('msg').textContent = t; $('msg').style.color = bad ? 'var(--bad)' : 'var(--tg)'; };
+const toConn = () => $('conn').scrollIntoView({ behavior:'smooth', block:'center' });
 
 /* ---- ayarları sakla ---- */
-const IDS = ['tHR','hrMax','startP','minP','maxP','warm','intv','kp','step','dead'];
+const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead'];
+function save() {
+  try { localStorage.setItem('nabizErg', JSON.stringify(Object.fromEntries(IDS.map(k => [k, $(k).value])))); } catch (e) {}
+}
 try {
   const saved = JSON.parse(localStorage.getItem('nabizErg') || '{}');
   IDS.forEach(i => { if (saved[i] != null) $(i).value = saved[i]; });
 } catch (e) {}
-IDS.forEach(i => $(i).addEventListener('change', () => {
-  try { localStorage.setItem('nabizErg', JSON.stringify(Object.fromEntries(IDS.map(k => [k, $(k).value])))); } catch (e) {}
-}));
+IDS.forEach(i => $(i).addEventListener('change', save));
+
+/* ---- hedef alanı (basamak basamak +/−) ---- */
+const RNG = { auto: [40, 220], man: [0, 999] };
+const tKey = () => S.mode === 'auto' ? 'tHR' : 'manW';
+function renderTarget() {
+  const [lo, hi] = RNG[S.mode];
+  const v = clamp(Math.round(num(tKey())) || 0, lo, hi);
+  const s = String(v).padStart(3, '0');
+  $('g2').textContent = s[0]; $('g1').textContent = s[1]; $('g0').textContent = s[2];
+  $('tCap').textContent = S.mode === 'auto' ? 'Hedef nabız' : 'Hedef güç';
+  $('tUnit').textContent = S.mode === 'auto' ? 'bpm' : 'watt';
+  $('targetPanel').className = 'panel target ' + S.mode;
+}
+document.querySelectorAll('.col button').forEach(b => b.onclick = () => {
+  const [lo, hi] = RNG[S.mode], k = tKey();
+  const v = clamp((Math.round(num(k)) || 0) + parseInt(b.dataset.d), lo, hi);
+  $(k).value = v; save(); renderTarget();
+  if (S.mode === 'man' && S.running && S.cp) setPower(v);
+});
 
 /* ---- FTMS (trainer) ---- */
 const FTMS = 0x1826, BIKE = 0x2AD2, CPT = 0x2AD9;
@@ -134,7 +187,7 @@ function cpWrite(bytes) {
 function setPower(w) {
   w = Math.round(clamp(w, 0, 2000));
   S.target = w;
-  $('vTg').textContent = w;
+  $('vTg').textContent = 'W · hedef ' + w;
   return cpWrite([0x05, w & 0xff, (w >> 8) & 0xff]);
 }
 
@@ -180,7 +233,6 @@ $('bTr').onclick = async () => {
     await cpWrite([0x00]);
     setConn('Tr', true, dev.name || 'Trainer');
     msg('Trainer bağlandı.');
-    updateGo();
   } catch (e) { msg('Trainer bağlanamadı: ' + e.message, true); }
 };
 
@@ -207,46 +259,49 @@ $('bHr').onclick = async () => {
     dev.addEventListener('gattserverdisconnected', () => { S.hrDev = null; setConn('Hr', false, 'bağlantı koptu'); });
     setConn('Hr', true, dev.name || 'Nabız bandı');
     msg('Nabız bandı bağlandı.');
-    updateGo();
   } catch (e) { msg('Nabız bandı bağlanamadı: ' + e.message, true); }
 };
 function setConn(k, on, name) { $('d' + k).classList.toggle('on', on); $('n' + k).textContent = name; }
 
 /* ---- Oturum ---- */
 let wake = null;
+async function lockScreen() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => {
+  if (S.running && document.visibilityState === 'visible') lockScreen();
+});
 async function startSession() {
-  if (!S.cp) return;
-  if (S.mode === 'auto' && !S.hr) { msg('Otomatik mod için nabız verisi gerekli.', true); return; }
+  if (!S.cp) { msg('Önce aşağıdan trainer’ı bağla.', true); toConn(); return; }
+  if (S.mode === 'auto' && !S.hr) { msg('Otomatik mod için nabız bandını bağla (aşağıda).', true); toConn(); return; }
   await cpWrite([0x00]);          // kontrolü iste
   await cpWrite([0x07]);          // başlat/devam
-  await setPower(clamp(num('startP'), 0, 2000));
+  await setPower(S.mode === 'man' ? num('manW') : num('startP'));
   S.running = true; S.t0 = Date.now(); S.lastCtl = Date.now(); S.hist = [];
-  try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
-  $('bGo').textContent = 'Durdur'; $('bGo').className = 'stop';
+  lockScreen();
+  $('bGo').textContent = 'Durdur'; $('bGo').className = 'stop big';
   msg(S.mode === 'auto' ? 'Başladı. Isınma boyunca güç sabit.' : 'Başladı. Gücü + / − ile ayarla.');
 }
 function stopSession(silent) {
   if (S.running && S.cp && !silent) { cpWrite([0x08, 0x01]); }
   S.running = false;
   try { wake && wake.release(); } catch (e) {}
-  $('bGo').textContent = 'Başlat'; $('bGo').className = 'primary';
-  updateGo();
+  $('bGo').textContent = 'Başlat'; $('bGo').className = 'primary big';
   if (!silent) msg('Durduruldu.');
 }
 $('bGo').onclick = () => S.running ? stopSession() : startSession();
-function updateGo() { $('bGo').disabled = !S.cp; }
 
 $('mAuto').onclick = () => setMode('auto');
 $('mMan').onclick = () => setMode('man');
 function setMode(m) {
+  if (S.mode === m) return;
   S.mode = m;
   $('mAuto').classList.toggle('act', m === 'auto');
   $('mMan').classList.toggle('act', m === 'man');
-  $('manual').classList.toggle('show', m === 'man');
+  renderTarget();
+  if (S.running && S.cp) {
+    if (m === 'man') { setPower(num('manW')); msg('Manuel mod: güç sabit.'); }
+    else { S.lastCtl = Date.now(); msg('Nabıza göre otomatik mod.'); }
+  }
 }
-document.querySelectorAll('#manual button').forEach(b => b.onclick = () => {
-  if (S.cp) setPower(clamp(S.target + parseInt(b.dataset.d), 0, num('maxP') > 0 ? Math.max(num('maxP'), 1500) : 1500));
-});
 
 /* ---- Kontrol döngüsü ---- */
 function avgHR() {
@@ -289,17 +344,17 @@ function render() {
   $('vHr').textContent = S.hr ?? '--';
   $('vPw').textContent = S.pw ?? '--';
   $('vCad').textContent = S.cad != null ? Math.round(S.cad) : '--';
-  $('vSp').textContent = S.sp != null ? S.sp.toFixed(1) : '--';
 }
 function draw() {
   const c = $('cv'), dpr = window.devicePixelRatio || 1;
   const w = c.clientWidth, h = c.clientHeight;
-  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  if (!w) return;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const WIN = 20 * 60, d = S.hist;
   const tEnd = d.length ? Math.max(d[d.length - 1].t, 60) : 60, t0 = Math.max(0, tEnd - WIN);
-  const pad = { l: 38, r: 42, t: 10, b: 20 };
+  const pad = { l: 36, r: 40, t: 10, b: 14 };
   const X = t => pad.l + (t - t0) / (tEnd - t0) * (w - pad.l - pad.r);
   const hrMin = 60, hrMaxV = Math.max(180, num('hrMax') + 5);
   const pMaxV = Math.max(300, num('maxP') * 1.15);
@@ -340,7 +395,8 @@ $('bCsv').onclick = () => {
   a.click();
 };
 
-if (!navigator.bluetooth) msg('Bu tarayıcı Web Bluetooth desteklemiyor. Masaüstü Chrome/Edge veya Android Chrome kullan.', true);
+if (!navigator.bluetooth) msg('Bu tarayıcı Web Bluetooth desteklemiyor. Masaüstü Chrome/Edge, Android Chrome veya iOS’ta Bluefy kullan.', true);
+renderTarget();
 draw();
 </script>
 </body>
