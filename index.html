@@ -9,7 +9,7 @@
 :root{
   color-scheme:dark;
   --bg:#0f1e29; --panel:#172b39; --line:#27414f; --text:#e9f1f4; --mute:#8aa3b0;
-  --hr:#ff7f8f; --pw:#6cc8ff; --tg:#ffd36a; --ok:#6fe0a8; --bad:#ff6b6b;
+  --hr:#ff7f8f; --pw:#6cc8ff; --tg:#ffd36a; --ok:#6fe0a8; --bad:#ff6b6b; --tp:#4fd8c4;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -39,15 +39,18 @@ h1{font-size:1.3rem;margin:0;font-weight:650}
 /* hedef alanı */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .target{margin:12px 0}
-.cap{color:var(--mute);font-size:.88rem;margin-bottom:8px}
-.digits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center}
+.cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:.9rem;margin-bottom:10px}
+#tUnit{font-weight:700}
+#tUnit::before{content:"· ";font-weight:400;color:var(--mute)}
+.target.auto #tUnit{color:var(--hr)}
+.target.man #tUnit{color:var(--tp)}
+.digits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:center}
 .col{display:flex;flex-direction:column;gap:8px}
 .col button{height:56px;font-size:1.7rem;line-height:1;padding:0}
 .dg{height:80px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:700;
     background:var(--bg);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums}
-.unit{color:var(--mute);font-size:1rem}
 .target.auto .dg{color:var(--hr)}
-.target.man .dg{color:var(--tg)}
+.target.man .dg{color:var(--tp)}
 
 /* başlat / mod */
 .actions{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
@@ -101,12 +104,11 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
 </section>
 
 <section class="panel target auto" id="targetPanel">
-  <div class="cap" id="tCap">Hedef nabız<div class="unit" id="tUnit">bpm</div></div>
+  <div class="cap"><span id="tCap">Hedef nabız</span><span id="tUnit">bpm</span></div>
   <div class="digits">
     <div class="col"><button data-d="100" aria-label="100 artır">+</button><div class="dg" id="g2">1</div><button data-d="-100" aria-label="100 azalt">−</button></div>
     <div class="col"><button data-d="10" aria-label="10 artır">+</button><div class="dg" id="g1">4</div><button data-d="-10" aria-label="10 azalt">−</button></div>
     <div class="col"><button data-d="1" aria-label="1 artır">+</button><div class="dg" id="g0">0</div><button data-d="-1" aria-label="1 azalt">−</button></div>
-    
   </div>
 </section>
 
@@ -210,8 +212,8 @@ function renderTarget() {
   let v, cap, unit, cls;
   if (S.mode === 'zwo') {
     v = clamp(zBaseW() + S.zAdj, 0, 999);
-    cap = 'Hedef güç (antrenman)' + (S.zAdj ? ' · ' + (S.zAdj > 0 ? '+' : '') + S.zAdj + ' W ayar' : '');
-    unit = 'watt'; cls = 'man';
+    cap = 'Hedef güç (antrenman)';
+    unit = 'watt' + (S.zAdj ? ' (' + (S.zAdj > 0 ? '+' : '') + S.zAdj + ' W ayar)' : ''); cls = 'man';
   } else {
     const [lo, hi] = RNG[S.mode];
     v = clamp(Math.round(num(tKey())) || 0, lo, hi);
