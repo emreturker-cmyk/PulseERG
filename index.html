@@ -50,17 +50,30 @@ h1{font-size:1.3rem;margin:0;font-weight:650}
 .target.man .dg{color:var(--tg)}
 
 /* başlat / mod */
-.actions{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.actions{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
 .big{min-height:66px;font-size:1.2rem}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{flex:1;border:0;border-radius:0;background:transparent;line-height:1.25;padding:8px 6px}
+.seg button{flex:1;border:0;border-radius:0;background:transparent;line-height:1.25;padding:8px 4px;font-size:.82rem;min-width:0}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button.act{background:var(--pw);color:#07202e;font-weight:700}
 #msg{margin:12px 2px 0;min-height:1.5em;color:var(--tg);font-size:.95rem}
 
-/* aşağı: grafik, ayarlar, bağlantı */
+/* aşağı: antrenman, grafik, ayarlar, bağlantı */
+details.fold{margin-top:18px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:600;user-select:none;-webkit-user-select:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";color:var(--mute);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold>summary:focus-visible{outline:2px solid var(--pw);outline-offset:2px}
+details.fold[open]>summary{margin-bottom:10px}
 .sec{color:var(--mute);font-size:.9rem;margin:28px 2px 8px}
 canvas{width:100%;height:220px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:block}
+#wk{height:90px;background:var(--bg);border-radius:10px;margin:12px 0 4px}
+.zinfo{white-space:pre-line;margin:8px 0 4px;font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--text);font-size:.92rem}
+.chk input{width:20px;height:20px;flex:none}
 .legend{color:var(--mute);font-size:.86rem;margin:8px 2px 10px}
 .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 6px 0 12px;border-radius:2px}
 .legend i:first-child{margin-left:0}
@@ -102,16 +115,33 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
   <div class="seg" role="group" aria-label="Mod">
     <button id="mAuto" class="act">Nabıza<br>göre</button>
     <button id="mMan">Manuel<br>sabit güç</button>
+    <button id="mZwo">Antrenman<br>(ZWO)</button>
   </div>
 </section>
 <div id="msg">Başlamak için aşağıdan trainer ve nabız bandını bağla.</div>
 
-<div class="sec">Grafik</div>
+<details class="fold" id="zdet">
+<summary>Antrenman (ZWO)</summary>
+<div class="panel" id="zpanel">
+  <div class="crow"><button id="bZwo">ZWO dosyası yükle</button><span class="conn" id="zName">dosya seçilmedi</span></div>
+  <input type="file" id="zFile" hidden>
+  <label style="max-width:170px">FTP (W)<input type="number" id="ftp" value="200" min="50" max="600"></label>
+  <canvas id="wk"></canvas>
+  <div class="zinfo" id="zInfo">Henüz antrenman yüklenmedi.</div>
+  <div class="row"><button id="bPrev">Önceki adım</button><button id="bSkip">Sonraki adım</button></div>
+  <label class="chk"><input type="checkbox" id="zSafe" checked> Nabız güvenlik sınırı antrenman modunda da geçerli (aşılırsa güç min. değere iner)</label>
+</div>
+</details>
+
+<details class="fold" id="gdet">
+<summary>Grafik</summary>
 <canvas id="cv"></canvas>
 <div class="legend"><i style="background:var(--hr)"></i>nabız<i style="background:var(--pw)"></i>güç<i style="background:var(--tg)"></i>hedef güç</div>
 <button id="bCsv">CSV indir</button>
+</details>
 
-<div class="sec">Ayarlar</div>
+<details class="fold" id="sdet">
+<summary>Ayarlar</summary>
 <div class="panel">
   <div class="grid">
     <label>Güvenlik üst sınırı (bpm)<input type="number" id="hrMax" value="170" min="80" max="220"></label>
@@ -127,6 +157,7 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
   <input type="hidden" id="tHR" value="140">
   <input type="hidden" id="manW" value="100">
 </div>
+</details>
 
 <div class="sec">Bağlantılar</div>
 <div class="panel" id="conn">
@@ -138,38 +169,71 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
 'use strict';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const S = { cp:null, trDev:null, hrDev:null, hr:null, hrTs:0, hrBuf:[], pw:null, cad:null, sp:null,
-            target:0, running:false, mode:'auto', t0:0, lastCtl:0, hist:[], ctrlOK:false };
+            target:0, running:false, mode:'auto', el:0, lastTick:Date.now(), lastCtl:0, hist:[], ctrlOK:false,
+            z:null, zt:0, zAdj:0, zi:-1, lastZw:null };
 const num = id => parseFloat($(id).value);
 const msg = (t, bad) => { $('msg').textContent = t; $('msg').style.color = bad ? 'var(--bad)' : 'var(--tg)'; };
-const toConn = () => $('conn').scrollIntoView({ behavior:'smooth', block:'center' });
+const toEl = id => {
+  const d = $(id).closest('details'); if (d) d.open = true;
+  $(id).scrollIntoView({ behavior:'smooth', block:'center' });
+};
 
 /* ---- ayarları sakla ---- */
-const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead'];
+const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead','ftp'];
 function save() {
-  try { localStorage.setItem('nabizErg', JSON.stringify(Object.fromEntries(IDS.map(k => [k, $(k).value])))); } catch (e) {}
+  try {
+    const o = Object.fromEntries(IDS.map(k => [k, $(k).value]));
+    o.zSafe = $('zSafe').checked ? '1' : '0';
+    localStorage.setItem('nabizErg', JSON.stringify(o));
+  } catch (e) {}
 }
 try {
   const saved = JSON.parse(localStorage.getItem('nabizErg') || '{}');
   IDS.forEach(i => { if (saved[i] != null) $(i).value = saved[i]; });
+  if (saved.zSafe != null) $('zSafe').checked = saved.zSafe === '1';
 } catch (e) {}
 IDS.forEach(i => $(i).addEventListener('change', save));
+$('zSafe').addEventListener('change', save);
+$('ftp').addEventListener('change', () => { renderTarget(); updateZinfo(); });
 
 /* ---- hedef alanı (basamak basamak +/−) ---- */
 const RNG = { auto: [40, 220], man: [0, 999] };
 const tKey = () => S.mode === 'auto' ? 'tHR' : 'manW';
+function zBaseW() {
+  if (!S.z) return 0;
+  const i = zwoAt(S.zt) || zwoAt(0);
+  return i ? i.watts : 0;
+}
 function renderTarget() {
-  const [lo, hi] = RNG[S.mode];
-  const v = clamp(Math.round(num(tKey())) || 0, lo, hi);
+  let v, cap, unit, cls;
+  if (S.mode === 'zwo') {
+    v = clamp(zBaseW() + S.zAdj, 0, 999);
+    cap = 'Hedef güç (antrenman)' + (S.zAdj ? ' · ' + (S.zAdj > 0 ? '+' : '') + S.zAdj + ' W ayar' : '');
+    unit = 'watt'; cls = 'man';
+  } else {
+    const [lo, hi] = RNG[S.mode];
+    v = clamp(Math.round(num(tKey())) || 0, lo, hi);
+    cap = S.mode === 'auto' ? 'Hedef nabız' : 'Hedef güç';
+    unit = S.mode === 'auto' ? 'bpm' : 'watt'; cls = S.mode;
+  }
   const s = String(v).padStart(3, '0');
   $('g2').textContent = s[0]; $('g1').textContent = s[1]; $('g0').textContent = s[2];
-  $('tCap').textContent = S.mode === 'auto' ? 'Hedef nabız' : 'Hedef güç';
-  $('tUnit').textContent = S.mode === 'auto' ? 'bpm' : 'watt';
-  $('targetPanel').className = 'panel target ' + S.mode;
+  $('tCap').textContent = cap; $('tUnit').textContent = unit;
+  $('targetPanel').className = 'panel target ' + cls;
 }
 document.querySelectorAll('.col button').forEach(b => b.onclick = () => {
+  const d = parseInt(b.dataset.d);
+  if (S.mode === 'zwo') {
+    const base = zBaseW();
+    S.zAdj = clamp(base + S.zAdj + d, 0, 999) - base;
+    renderTarget();
+    if (S.running && S.cp) zwoApply();
+    return;
+  }
   const [lo, hi] = RNG[S.mode], k = tKey();
-  const v = clamp((Math.round(num(k)) || 0) + parseInt(b.dataset.d), lo, hi);
+  const v = clamp((Math.round(num(k)) || 0) + d, lo, hi);
   $(k).value = v; save(); renderTarget();
   if (S.mode === 'man' && S.running && S.cp) setPower(v);
 });
@@ -263,6 +327,134 @@ $('bHr').onclick = async () => {
 };
 function setConn(k, on, name) { $('d' + k).classList.toggle('on', on); $('n' + k).textContent = name; }
 
+/* ---- ZWO dosyası ---- */
+function parseZwo(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('geçersiz XML');
+  const wo = doc.querySelector('workout');
+  if (!wo) throw new Error('<workout> bulunamadı');
+  const name = (doc.querySelector('workout_file > name') || {}).textContent || '';
+  const n = (el, a, def) => { const v = parseFloat(el.getAttribute(a)); return isNaN(v) ? def : v; };
+  const f = v => v > 3 ? v / 100 : v;               // %75 yazılmışsa 0.75'e çevir
+  const segs = []; let last = 0.5;
+  const add = (dur, p0, p1, label, free) => { if (dur > 0) segs.push({ dur, p0, p1, label, free: !!free }); last = p1; };
+  for (const el of wo.children) {
+    const d = n(el, 'Duration', 0);
+    switch (el.localName) {
+      case 'Warmup':   add(d, f(n(el, 'PowerLow', .25)), f(n(el, 'PowerHigh', .75)), 'Isınma'); break;
+      case 'Cooldown': add(d, f(n(el, 'PowerLow', .75)), f(n(el, 'PowerHigh', .25)), 'Soğuma'); break;
+      case 'Ramp':     add(d, f(n(el, 'PowerLow', .5)),  f(n(el, 'PowerHigh', .75)), 'Rampa'); break;
+      case 'SteadyState': { const p = f(n(el, 'Power', n(el, 'PowerLow', .5))); add(d, p, p, 'Sabit güç'); break; }
+      case 'IntervalsT': {
+        const r = n(el, 'Repeat', 1), on = n(el, 'OnDuration', 0), off = n(el, 'OffDuration', 0);
+        const pon = f(n(el, 'OnPower', 1)), poff = f(n(el, 'OffPower', .5));
+        for (let i = 1; i <= r; i++) { add(on, pon, pon, 'Interval ' + i + '/' + r); add(off, poff, poff, 'Dinlenme ' + i + '/' + r); }
+        break;
+      }
+      case 'FreeRide':  add(d, last, last, 'Serbest sürüş', true); break;
+      case 'MaxEffort': add(d, last, last, 'Maksimum çaba', true); break;
+    }
+  }
+  let t = 0; segs.forEach(s => { s.t0 = t; t += s.dur; });
+  return { name: name.trim(), segs, total: t };
+}
+function zwoAt(t) {
+  const z = S.z; if (!z || t >= z.total) return null;
+  const ftp = num('ftp') || 200;
+  for (let i = 0; i < z.segs.length; i++) {
+    const s = z.segs[i];
+    if (t < s.t0 + s.dur) {
+      const p = s.p0 + (s.p1 - s.p0) * ((t - s.t0) / s.dur);
+      return { i, seg: s, p, watts: Math.round(p * ftp), remain: s.t0 + s.dur - t };
+    }
+  }
+  return null;
+}
+function loadZwo(txt, fname, activate) {
+  const z = parseZwo(txt);
+  if (!z.segs.length) throw new Error('adım bulunamadı');
+  S.z = z; S.zt = 0; S.zAdj = 0; S.zi = -1; S.lastZw = null;
+  $('zName').textContent = (z.name || fname) + ' · ' + fmt(z.total);
+  try { localStorage.setItem('nabizErgZwo', JSON.stringify({ txt, fname })); } catch (e) {}
+  if (activate) setMode('zwo');
+  renderTarget(); updateZinfo(); drawWk();
+}
+$('bZwo').onclick = () => { if (S.running) msg('Önce antrenmanı durdur.', true); else $('zFile').click(); };
+$('zFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    loadZwo(await file.text(), file.name, true);
+    msg('Antrenman yüklendi: ' + (S.z.name || file.name) + '. FTP değerini kontrol et.');
+  } catch (err) { msg('ZWO okunamadı: ' + err.message, true); }
+};
+$('bSkip').onclick = () => {
+  const info = S.z && zwoAt(S.zt); if (!info) return;
+  S.zt = info.seg.t0 + info.seg.dur + 0.001;
+  if (S.running && S.cp) zwoApply(); else { renderTarget(); updateZinfo(); drawWk(); }
+};
+$('bPrev').onclick = () => {
+  if (!S.z) return;
+  const info = zwoAt(S.zt);
+  const i = info ? info.i : S.z.segs.length;      // bitmiş antrenmanda son adıma dön
+  S.zt = S.z.segs[Math.max(0, i - 1)].t0;
+  S.zi = -1; S.lastZw = null;
+  if (S.running && S.cp) zwoApply(); else { renderTarget(); updateZinfo(); drawWk(); }
+};
+
+function zwoApply() {
+  const info = zwoAt(S.zt);
+  if (!info) {
+    S.zt = 0; S.zi = -1; S.lastZw = null;
+    stopSession(); msg('Antrenman tamamlandı.');
+    return;
+  }
+  let w = clamp(info.watts + S.zAdj, 0, 2000), safe = false;
+  if ($('zSafe').checked && Date.now() - S.hrTs < 10000) {
+    const hr = avgHR();
+    if (hr != null && hr >= num('hrMax')) { w = Math.min(w, num('minP')); safe = true; }
+  }
+  if (info.i !== S.zi) { S.zi = info.i; msg('Adım: ' + info.seg.label + ' – ' + w + ' W'); }
+  if (safe) msg('Nabız güvenlik sınırında – güç minimuma indirildi.', true);
+  if (w !== S.lastZw) { S.lastZw = w; setPower(w); }
+}
+function updateZinfo() {
+  const z = S.z;
+  if (!z) { $('zInfo').textContent = 'Henüz antrenman yüklenmedi.'; return; }
+  const info = zwoAt(S.zt), tot = fmt(z.total);
+  if (!info) { $('zInfo').textContent = 'Antrenman bitti. Yeniden başlamak için Başlat’a bas.\nToplam ' + tot; return; }
+  const ftp = num('ftp') || 200, nx = z.segs[info.i + 1];
+  const nxW = nx ? Math.round(nx.p0 * ftp) : 0;
+  $('zInfo').textContent =
+    info.seg.label + ' · kalan ' + fmt(Math.ceil(info.remain)) + ' · ' + (info.watts + S.zAdj) + ' W' +
+    '\nSonraki: ' + (nx ? nx.label + ' (' + fmt(nx.dur) + ', ' + nxW + ' W)' : 'son adım') +
+    '\nToplam ' + fmt(S.zt) + ' / ' + tot;
+}
+function drawWk() {
+  const c = $('wk'), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (!w) return;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const z = S.z;
+  if (!z) {
+    g.fillStyle = css('--mute'); g.font = '13px system-ui'; g.textAlign = 'center';
+    g.fillText('Antrenman profili burada görünecek', w / 2, h / 2 + 4); return;
+  }
+  const pmax = Math.max(0.5, ...z.segs.map(s => Math.max(s.p0, s.p1))) * 1.1;
+  const X = t => t / z.total * w, Y = p => h - 3 - (p / pmax) * (h - 8);
+  const path = () => {
+    g.beginPath(); g.moveTo(0, h);
+    z.segs.forEach(s => { g.lineTo(X(s.t0), Y(s.p0)); g.lineTo(X(s.t0 + s.dur), Y(s.p1)); });
+    g.lineTo(w, h); g.closePath();
+  };
+  g.fillStyle = css('--pw'); g.globalAlpha = .28; path(); g.fill();
+  const cx = X(Math.min(S.zt, z.total));
+  g.save(); g.beginPath(); g.rect(0, 0, cx, h); g.clip(); g.globalAlpha = .85; path(); g.fill(); g.restore();
+  g.globalAlpha = 1; g.strokeStyle = css('--tg'); g.lineWidth = 2;
+  g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, h); g.stroke();
+}
+
 /* ---- Oturum ---- */
 let wake = null;
 async function lockScreen() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -270,15 +462,24 @@ document.addEventListener('visibilitychange', () => {
   if (S.running && document.visibilityState === 'visible') lockScreen();
 });
 async function startSession() {
-  if (!S.cp) { msg('Önce aşağıdan trainer’ı bağla.', true); toConn(); return; }
-  if (S.mode === 'auto' && !S.hr) { msg('Otomatik mod için nabız bandını bağla (aşağıda).', true); toConn(); return; }
+  if (!S.cp) { msg('Önce aşağıdan trainer’ı bağla.', true); toEl('conn'); return; }
+  if (S.mode === 'auto' && !S.hr) { msg('Otomatik mod için nabız bandını bağla (aşağıda).', true); toEl('conn'); return; }
+  if (S.mode === 'zwo' && !S.z) { msg('Önce ZWO dosyası yükle.', true); toEl('zpanel'); return; }
+  const resume = S.mode === 'zwo' && S.zt > 0 && S.zt < S.z.total;
+  if (!resume) { S.el = 0; S.hist = []; if (S.mode === 'zwo') S.zt = 0; }
+  S.zi = -1; S.lastZw = null;
   await cpWrite([0x00]);          // kontrolü iste
   await cpWrite([0x07]);          // başlat/devam
-  await setPower(S.mode === 'man' ? num('manW') : num('startP'));
-  S.running = true; S.t0 = Date.now(); S.lastCtl = Date.now(); S.hist = [];
+  let w0 = num('startP');
+  if (S.mode === 'man') w0 = num('manW');
+  if (S.mode === 'zwo') { w0 = clamp(((zwoAt(S.zt) || {}).watts || 0) + S.zAdj, 0, 2000); S.lastZw = w0; }
+  await setPower(w0);
+  S.running = true; S.lastCtl = Date.now(); S.lastTick = Date.now();
   lockScreen();
   $('bGo').textContent = 'Durdur'; $('bGo').className = 'stop big';
-  msg(S.mode === 'auto' ? 'Başladı. Isınma boyunca güç sabit.' : 'Başladı. Gücü + / − ile ayarla.');
+  msg(S.mode === 'auto' ? 'Başladı. Isınma boyunca güç sabit.'
+    : S.mode === 'zwo' ? (resume ? 'Antrenman kaldığı yerden devam ediyor.' : 'Antrenman başladı.')
+    : 'Başladı. Gücü + / − ile ayarla.');
 }
 function stopSession(silent) {
   if (S.running && S.cp && !silent) { cpWrite([0x08, 0x01]); }
@@ -291,19 +492,23 @@ $('bGo').onclick = () => S.running ? stopSession() : startSession();
 
 $('mAuto').onclick = () => setMode('auto');
 $('mMan').onclick = () => setMode('man');
+$('mZwo').onclick = () => setMode('zwo');
 function setMode(m) {
   if (S.mode === m) return;
   S.mode = m;
   $('mAuto').classList.toggle('act', m === 'auto');
   $('mMan').classList.toggle('act', m === 'man');
-  renderTarget();
+  $('mZwo').classList.toggle('act', m === 'zwo');
+  renderTarget(); updateZinfo();
+  if (m === 'zwo' && !S.z) { msg('Önce aşağıdan ZWO dosyası yükle.', true); toEl('zpanel'); }
   if (S.running && S.cp) {
     if (m === 'man') { setPower(num('manW')); msg('Manuel mod: güç sabit.'); }
+    else if (m === 'zwo') { if (S.z) { S.lastZw = null; S.zi = -1; zwoApply(); } }
     else { S.lastCtl = Date.now(); msg('Nabıza göre otomatik mod.'); }
   }
 }
 
-/* ---- Kontrol döngüsü ---- */
+/* ---- Kontrol döngüsü (nabıza göre) ---- */
 function avgHR() {
   if (!S.hrBuf.length) return null;
   return S.hrBuf.reduce((a, b) => a + b[1], 0) / S.hrBuf.length;
@@ -324,19 +529,22 @@ function control() {
 }
 
 setInterval(() => {
+  const now = Date.now(), dt = (now - S.lastTick) / 1000; S.lastTick = now;
   if (S.running) {
-    const el = (Date.now() - S.t0) / 1000;
-    $('vTm').textContent = Math.floor(el / 60) + ':' + String(Math.floor(el % 60)).padStart(2, '0');
-    S.hist.push({ t: el, hr: S.hr, pw: S.pw, tg: S.target, cad: S.cad, sp: S.sp });
+    S.el += dt;
+    $('vTm').textContent = fmt(Math.floor(S.el));
+    if (S.mode === 'zwo' && S.z) { S.zt += dt; zwoApply(); }
+    S.hist.push({ t: S.el, hr: S.hr, pw: S.pw, tg: S.target, cad: S.cad, sp: S.sp });
     if (S.mode === 'auto') {
-      if (el < num('warm') * 60) {
-        msg('Isınma: ' + Math.ceil(num('warm') * 60 - el) + ' sn kaldı');
-      } else if (Date.now() - S.lastCtl >= num('intv') * 1000) {
-        S.lastCtl = Date.now(); control();
+      if (S.el < num('warm') * 60) {
+        msg('Isınma: ' + Math.ceil(num('warm') * 60 - S.el) + ' sn kaldı');
+      } else if (now - S.lastCtl >= num('intv') * 1000) {
+        S.lastCtl = now; control();
       }
     }
   }
-  draw();
+  if (S.mode === 'zwo') { renderTarget(); updateZinfo(); }
+  drawWk(); draw();
 }, 1000);
 
 /* ---- Arayüz ---- */
@@ -357,7 +565,7 @@ function draw() {
   const pad = { l: 36, r: 40, t: 10, b: 14 };
   const X = t => pad.l + (t - t0) / (tEnd - t0) * (w - pad.l - pad.r);
   const hrMin = 60, hrMaxV = Math.max(180, num('hrMax') + 5);
-  const pMaxV = Math.max(300, num('maxP') * 1.15);
+  const pMaxV = Math.max(300, num('maxP') * 1.15, ...d.map(p => p.tg || 0));
   const YH = v => h - pad.b - (v - hrMin) / (hrMaxV - hrMin) * (h - pad.t - pad.b);
   const YP = v => h - pad.b - v / pMaxV * (h - pad.t - pad.b);
   g.font = '11px system-ui'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line'); g.lineWidth = 1;
@@ -383,7 +591,7 @@ function draw() {
   g.setLineDash([]); g.globalAlpha = 1;
   line('hr', YH, css('--hr')); line('pw', YP, css('--pw')); line('tg', YP, css('--tg'), [6, 4]);
 }
-window.addEventListener('resize', draw);
+window.addEventListener('resize', () => { draw(); drawWk(); });
 
 $('bCsv').onclick = () => {
   if (!S.hist.length) { msg('İndirilecek veri yok.', true); return; }
@@ -396,8 +604,22 @@ $('bCsv').onclick = () => {
 };
 
 if (!navigator.bluetooth) msg('Bu tarayıcı Web Bluetooth desteklemiyor. Masaüstü Chrome/Edge, Android Chrome veya iOS’ta Bluefy kullan.', true);
+try {   // son yüklenen antrenmanı hatırla
+  const sv = JSON.parse(localStorage.getItem('nabizErgZwo') || 'null');
+  if (sv && sv.txt) loadZwo(sv.txt, sv.fname, false);
+} catch (e) {}
+/* açılır kapanır bölümler: durumu hatırla, açılınca grafikleri yeniden çiz */
+const FOLDS = ['zdet', 'gdet', 'sdet'];
+try {
+  const o = JSON.parse(localStorage.getItem('nabizErgOpen') || '{}');
+  FOLDS.forEach(k => { if (o[k]) $(k).open = true; });
+} catch (e) {}
+FOLDS.forEach(k => $(k).addEventListener('toggle', () => {
+  try { localStorage.setItem('nabizErgOpen', JSON.stringify(Object.fromEntries(FOLDS.map(x => [x, $(x).open])))); } catch (e) {}
+  draw(); drawWk();
+}));
 renderTarget();
-draw();
+draw(); drawWk();
 </script>
 </body>
 </html>
