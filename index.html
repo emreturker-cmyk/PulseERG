@@ -40,7 +40,7 @@ h1{font-size:1.3rem;margin:0;font-weight:650}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .target{margin:12px 0}
 .cap{color:var(--mute);font-size:.88rem;margin-bottom:8px}
-.digits{display:grid;grid-template-columns:1fr 1fr 1fr 52px;gap:10px;align-items:center}
+.digits{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center}
 .col{display:flex;flex-direction:column;gap:8px}
 .col button{height:56px;font-size:1.7rem;line-height:1;padding:0}
 .dg{height:80px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:700;
@@ -101,12 +101,12 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
 </section>
 
 <section class="panel target auto" id="targetPanel">
-  <div class="cap" id="tCap">Hedef nabız</div>
+  <div class="cap" id="tCap">Hedef nabız<div class="unit" id="tUnit">bpm</div></div>
   <div class="digits">
     <div class="col"><button data-d="100" aria-label="100 artır">+</button><div class="dg" id="g2">1</div><button data-d="-100" aria-label="100 azalt">−</button></div>
     <div class="col"><button data-d="10" aria-label="10 artır">+</button><div class="dg" id="g1">4</div><button data-d="-10" aria-label="10 azalt">−</button></div>
     <div class="col"><button data-d="1" aria-label="1 artır">+</button><div class="dg" id="g0">0</div><button data-d="-1" aria-label="1 azalt">−</button></div>
-    <div class="unit" id="tUnit">bpm</div>
+    
   </div>
 </section>
 
