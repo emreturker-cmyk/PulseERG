@@ -24,7 +24,8 @@ button.stop{background:var(--bad);color:#2a0707;border-color:var(--bad);font-wei
 /* üst başlık */
 .top{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 12px}
 h1{font-size:1.3rem;margin:0;font-weight:650}
-.time{color:var(--mute)}
+.time{color:var(--mute);text-align:right;line-height:1.3}
+.time small{display:block;font-size:.85rem}
 .time b{color:var(--text);font-size:1.3rem;font-variant-numeric:tabular-nums;margin-left:6px}
 
 /* nabız – ölçülen güç – kadans */
@@ -59,6 +60,8 @@ h1{font-size:1.3rem;margin:0;font-weight:650}
 .seg button{flex:1;border:0;border-radius:0;background:transparent;line-height:1.25;padding:8px 4px;font-size:.82rem;min-width:0}
 .seg button + button{border-left:1px solid var(--line)}
 .seg button.act{background:var(--pw);color:#07202e;font-weight:700}
+#bStand{width:100%;margin-top:10px;min-height:52px;font-size:1rem}
+#bStand.standOn{background:var(--tp);color:#062a26;border-color:var(--tp);font-weight:700}
 #msg{margin:12px 2px 0;min-height:1.5em;color:var(--tg);font-size:.95rem}
 
 /* aşağı: antrenman, grafik, ayarlar, bağlantı */
@@ -83,6 +86,15 @@ canvas{width:100%;height:220px;background:var(--panel);border:1px solid var(--li
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 label{display:block;color:var(--mute);font-size:.86rem}
 input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+select{width:100%;margin-top:4px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
+.mrow{display:grid;grid-template-columns:64px 1fr 64px;grid-template-areas:"m1 val p1" "m5 val p5";gap:8px;align-items:stretch;margin-bottom:12px}
+.mrow button{height:50px;padding:0;font-size:1.1rem}
+.mrow .val{grid-area:val;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.mrow .val input{width:100%;margin:0;border:0;background:transparent;text-align:center;font-size:2.8rem;font-weight:700;padding:0;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.mrow .val span{color:var(--mute);font-size:.85rem}
+.dotbeat{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .05s;flex:none}
+.dotbeat.on{background:var(--tg)}
 .crow{display:flex;align-items:center;gap:12px;margin:8px 0}
 .crow button{min-width:170px}
 .conn{display:flex;align-items:center;gap:8px;color:var(--mute);min-width:0}
@@ -94,7 +106,7 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
 
 <header class="top">
   <h1>Nabız ERG</h1>
-  <div class="time">Süre <b id="vTm">0:00</b></div>
+  <div class="time"><div>Süre <b id="vTm">0:00</b></div><small id="vKc">0 kcal</small></div>
 </header>
 
 <section class="trio">
@@ -120,6 +132,7 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
     <button id="mZwo">Antrenman<br>(ZWO)</button>
   </div>
 </section>
+<button id="bStand" type="button">Ayağa kalk</button>
 <div id="msg">Başlamak için aşağıdan trainer’ı bağla. Nabız bandı yoksa manuel güç modunda çalışır.</div>
 
 <details class="fold" id="zdet">
@@ -135,11 +148,33 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
 </div>
 </details>
 
+<details class="fold" id="mdet">
+<summary><span>Metronom <small id="mSum" style="color:var(--mute);font-weight:400"></small></span></summary>
+<div class="panel">
+  <div class="mrow">
+    <button id="mM1" style="grid-area:m1" aria-label="1 azalt">−1</button>
+    <div class="val"><input type="number" id="metBpm" value="90" min="30" max="150" inputmode="numeric"><span>rpm (hedef kadans)</span></div>
+    <button id="mP1" style="grid-area:p1" aria-label="1 artır">+1</button>
+    <button id="mM5" style="grid-area:m5" aria-label="5 azalt">−5</button>
+    <button id="mP5" style="grid-area:p5" aria-label="5 artır">+5</button>
+  </div>
+  <div class="row" style="align-items:center"><button id="bMet" class="primary">Metronomu başlat</button><span class="dotbeat" id="mDot"></span></div>
+  <div class="grid" style="margin-top:14px">
+    <label>Vuruş / pedal turu
+      <select id="metMul"><option value="1">1 (her turda bir)</option><option value="2">2 (her ayakta bir)</option></select>
+    </label>
+    <label>Ses seviyesi<input type="range" id="metVol" min="0" max="100" value="60"></label>
+  </div>
+  <div class="zinfo" id="mCad">Ölçülen kadans: -- rpm</div>
+  <label class="chk"><input type="checkbox" id="metAuto"> Başlat/Durdur ile birlikte çalışsın</label>
+</div>
+</details>
+
 <details class="fold" id="gdet">
 <summary>Grafik</summary>
 <canvas id="cv"></canvas>
 <div class="legend"><i style="background:var(--hr)"></i>nabız<i style="background:var(--pw)"></i>güç<i style="background:var(--tg)"></i>hedef güç</div>
-<button id="bCsv">CSV indir</button>
+<div class="row"><button id="bFit" class="primary">FIT indir</button><button id="bCsv">CSV indir</button></div>
 </details>
 
 <details class="fold" id="sdet">
@@ -155,6 +190,10 @@ input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);back
     <label>Kazanç (W/bpm)<input type="number" id="kp" value="1" min="0.1" max="5" step="0.1"></label>
     <label>Maks. adım (W)<input type="number" id="step" value="5" min="1" max="30"></label>
     <label>Ölü bölge (± bpm)<input type="number" id="dead" value="1" min="0" max="10"></label>
+    <label>Ayağa kalkma gücü (W)<input type="number" id="standW" value="180" min="0" max="999"></label>
+    <label>Ayağa kalkma kadansı (rpm)<input type="number" id="standRpm" value="60" min="30" max="150"></label>
+    <label>Otomatik dönüş (sn, 0 = elle)<input type="number" id="standDur" value="0" min="0" max="3600"></label>
+    <label>Kalori için verimlilik (%)<input type="number" id="eff" value="24" min="15" max="35"></label>
   </div>
   <input type="hidden" id="tHR" value="140">
   <input type="hidden" id="manW" value="100">
@@ -174,7 +213,8 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const S = { cp:null, trDev:null, hrDev:null, hr:null, hrTs:0, hrBuf:[], pw:null, cad:null, sp:null,
             target:0, running:false, mode:'auto', el:0, lastTick:Date.now(), lastCtl:0, hist:[], ctrlOK:false,
-            z:null, zt:0, zAdj:0, zi:-1, lastZw:null };
+            z:null, zt:0, zAdj:0, zi:-1, lastZw:null, kj:0 };
+const kcal = () => (S.kj || 0) / 4.184 / (clamp(parseFloat(document.getElementById('eff').value) || 24, 15, 35) / 100);
 const num = id => parseFloat($(id).value);
 const msg = (t, bad) => { $('msg').textContent = t; $('msg').style.color = bad ? 'var(--bad)' : 'var(--tg)'; };
 const toEl = id => {
@@ -183,11 +223,12 @@ const toEl = id => {
 };
 
 /* ---- ayarları sakla ---- */
-const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead','ftp'];
+const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead','ftp','metBpm','metVol','metMul','standW','standRpm','standDur','eff'];
 function save() {
   try {
     const o = Object.fromEntries(IDS.map(k => [k, $(k).value]));
     o.zSafe = $('zSafe').checked ? '1' : '0';
+    o.metAuto = $('metAuto').checked ? '1' : '0';
     localStorage.setItem('nabizErg', JSON.stringify(o));
   } catch (e) {}
 }
@@ -195,9 +236,11 @@ try {
   const saved = JSON.parse(localStorage.getItem('nabizErg') || '{}');
   IDS.forEach(i => { if (saved[i] != null) $(i).value = saved[i]; });
   if (saved.zSafe != null) $('zSafe').checked = saved.zSafe === '1';
+  if (saved.metAuto != null) $('metAuto').checked = saved.metAuto === '1';
 } catch (e) {}
 IDS.forEach(i => $(i).addEventListener('change', save));
 $('zSafe').addEventListener('change', save);
+$('metAuto').addEventListener('change', save);
 $('ftp').addEventListener('change', () => { renderTarget(); updateZinfo(); });
 
 /* ---- hedef alanı (basamak basamak +/−) ---- */
@@ -237,7 +280,7 @@ document.querySelectorAll('.col button').forEach(b => b.onclick = () => {
   const [lo, hi] = RNG[S.mode], k = tKey();
   const v = clamp((Math.round(num(k)) || 0) + d, lo, hi);
   $(k).value = v; save(); renderTarget();
-  if (S.mode === 'man' && S.running && S.cp) setPower(v);
+  if (S.mode === 'man' && S.running && S.cp && !S.stand) setPower(v);
 });
 
 /* ---- FTMS (trainer) ---- */
@@ -405,10 +448,11 @@ $('bPrev').onclick = () => {
 };
 
 function zwoApply() {
+  if (S.stand) return;            // ayağa kalkarken güç sabit; dönünce doğru adım uygulanır
   const info = zwoAt(S.zt);
   if (!info) {
     S.zt = 0; S.zi = -1; S.lastZw = null;
-    stopSession(); msg('Antrenman tamamlandı.');
+    stopSession(); msg('Antrenman tamamlandı. Kaydetmek için Grafik bölümünden FIT indir.');
     return;
   }
   let w = clamp(info.watts + S.zAdj, 0, 2000), safe = false;
@@ -461,7 +505,9 @@ function drawWk() {
 let wake = null;
 async function lockScreen() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => {
-  if (S.running && document.visibilityState === 'visible') lockScreen();
+  if (document.visibilityState !== 'visible') return;
+  if (S.running || MET.on) lockScreen();
+  if (MET.on && MET.ctx && MET.ctx.state !== 'running') MET.ctx.resume();
 });
 async function startSession() {
   if (!S.cp) { msg('Önce aşağıdan trainer’ı bağla.', true); toEl('conn'); return; }
@@ -469,7 +515,7 @@ async function startSession() {
   if (S.mode === 'auto' && !S.hr) { noHr = true; setMode('man'); }   // nabız yoksa manuel güç moduna geç
   if (S.mode === 'zwo' && !S.z) { msg('Önce ZWO dosyası yükle.', true); toEl('zpanel'); return; }
   const resume = S.mode === 'zwo' && S.zt > 0 && S.zt < S.z.total;
-  if (!resume) { S.el = 0; S.hist = []; if (S.mode === 'zwo') S.zt = 0; }
+  if (!resume) { S.el = 0; S.hist = []; S.kj = 0; S.startTs = Date.now(); if (S.mode === 'zwo') S.zt = 0; }
   S.zi = -1; S.lastZw = null;
   await cpWrite([0x00]);          // kontrolü iste
   await cpWrite([0x07]);          // başlat/devam
@@ -479,6 +525,7 @@ async function startSession() {
   await setPower(w0);
   S.running = true; S.lastCtl = Date.now(); S.lastTick = Date.now();
   lockScreen();
+  if ($('metAuto').checked && !MET.on) metStart();
   $('bGo').textContent = 'Durdur'; $('bGo').className = 'stop big';
   msg(noHr ? 'Nabız verisi yok – manuel güç modunda başladı. Gücü + / − ile ayarla.'
     : S.mode === 'auto' ? 'Başladı. Isınma boyunca güç sabit.'
@@ -488,11 +535,16 @@ async function startSession() {
 function stopSession(silent) {
   if (S.running && S.cp && !silent) { cpWrite([0x08, 0x01]); }
   S.running = false;
-  try { wake && wake.release(); } catch (e) {}
+  if (S.stand) endStand(false);
+  if ($('metAuto').checked && MET.on) metStop();
+  if (!MET.on) { try { wake && wake.release(); } catch (e) {} }
   $('bGo').textContent = 'Başlat'; $('bGo').className = 'primary big';
-  if (!silent) msg('Durduruldu.');
+  if (!silent) msg(S.hist.length >= 30 ? 'Durduruldu. Kaydetmek için Grafik bölümünden FIT indir.' : 'Durduruldu.');
 }
-$('bGo').onclick = () => S.running ? stopSession() : startSession();
+$('bGo').onclick = () => {
+  if (!S.running && $('metAuto').checked) metEnsure();   // ses, dokunuş anında açılmalı (iOS)
+  S.running ? stopSession() : startSession();
+};
 
 $('mAuto').onclick = () => setMode('auto');
 $('mMan').onclick = () => setMode('man');
@@ -505,7 +557,7 @@ function setMode(m) {
   $('mZwo').classList.toggle('act', m === 'zwo');
   renderTarget(); updateZinfo();
   if (m === 'zwo' && !S.z) { msg('Önce aşağıdan ZWO dosyası yükle.', true); toEl('zpanel'); }
-  if (S.running && S.cp) {
+  if (S.running && S.cp && !S.stand) {
     if (m === 'man') { setPower(num('manW')); msg('Manuel mod: güç sabit.'); }
     else if (m === 'zwo') { if (S.z) { S.lastZw = null; S.zi = -1; zwoApply(); } }
     else { S.lastCtl = Date.now(); msg('Nabıza göre otomatik mod.'); }
@@ -537,9 +589,11 @@ setInterval(() => {
   if (S.running) {
     S.el += dt;
     $('vTm').textContent = fmt(Math.floor(S.el));
+    S.kj += Math.max(0, S.pw || 0) * dt / 1000;
+    $('vKc').textContent = Math.round(kcal()) + ' kcal';
     if (S.mode === 'zwo' && S.z) { S.zt += dt; zwoApply(); }
-    S.hist.push({ t: S.el, hr: S.hr, pw: S.pw, tg: S.target, cad: S.cad, sp: S.sp });
-    if (S.mode === 'auto') {
+    S.hist.push({ t: S.el, hr: S.hr, pw: S.pw, tg: S.target, cad: S.cad, sp: S.sp, kc: kcal() });
+    if (S.mode === 'auto' && !S.stand) {
       if (S.el < num('warm') * 60) {
         msg('Isınma: ' + Math.ceil(num('warm') * 60 - S.el) + ' sn kaldı');
       } else if (now - S.lastCtl >= num('intv') * 1000) {
@@ -548,7 +602,8 @@ setInterval(() => {
     }
   }
   if (S.mode === 'zwo') { renderTarget(); updateZinfo(); }
-  drawWk(); draw();
+  if (S.stand && S.stand.until && now >= S.stand.until) endStand(true);
+  drawWk(); draw(); metInfo(); standUI();
 }, 1000);
 
 /* ---- Arayüz ---- */
@@ -599,11 +654,91 @@ window.addEventListener('resize', () => { draw(); drawWk(); });
 
 $('bCsv').onclick = () => {
   if (!S.hist.length) { msg('İndirilecek veri yok.', true); return; }
-  const rows = ['saniye,nabiz,olculen_guc,hedef_guc,kadans,hiz']
-    .concat(S.hist.map(p => [Math.round(p.t), p.hr ?? '', p.pw ?? '', p.tg ?? '', p.cad ?? '', p.sp ?? ''].join(',')));
+  const rows = ['saniye,nabiz,olculen_guc,hedef_guc,kadans,hiz,kcal']
+    .concat(S.hist.map(p => [Math.round(p.t), p.hr ?? '', p.pw ?? '', p.tg ?? '', p.cad ?? '', p.sp ?? '', Math.round(p.kc ?? 0)].join(',')));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
   a.download = 'antrenman-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
+  a.click();
+};
+
+/* ---- FIT dışa aktarma (Garmin Connect, Strava vb. için) ---- */
+const FIT_EPOCH = 631065600;   // 1989-12-31 00:00 UTC, unix saniyesi
+const FIT_CRC = [0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
+function fitCrc(bytes) {
+  let crc = 0;
+  for (const b of bytes) {
+    let t = FIT_CRC[crc & 0xF]; crc = (crc >> 4) & 0x0FFF; crc = crc ^ t ^ FIT_CRC[b & 0xF];
+    t = FIT_CRC[crc & 0xF]; crc = (crc >> 4) & 0x0FFF; crc = crc ^ t ^ FIT_CRC[(b >> 4) & 0xF];
+  }
+  return crc;
+}
+function buildFit() {
+  const d = S.hist; if (!d.length) return null;
+  const out = [];
+  const w = (size, v) => { v = Math.max(0, Math.round(v)); for (let i = 0; i < size; i++) out.push(Math.floor(v / Math.pow(256, i)) & 0xFF); };
+  const def = (loc, gm, f) => { out.push(0x40 | loc, 0, 0); w(2, gm); out.push(f.length); f.forEach(x => out.push(x[0], x[1], x[2])); };
+  const dat = (loc, f, v) => { out.push(loc); f.forEach((x, i) => w(x[1], v[i])); };
+
+  const start = Math.floor(S.startTs / 1000) - FIT_EPOCH;
+  const tsOf = t => start + Math.round(t);
+  const dur = d[d.length - 1].t, durMs = dur * 1000;
+
+  // kayıtlar + istatistik
+  const recs = []; let dist = 0, prevT = 0, lastTs = -1, maxSp = 0;
+  let sHr = 0, nHr = 0, mHr = 0, sP = 0, nP = 0, mP = 0, sC = 0, nC = 0, mC = 0;
+  for (const p of d) {
+    const ts = tsOf(p.t); if (ts === lastTs) continue; lastTs = ts;
+    const dt = Math.max(0, p.t - prevT); prevT = p.t;
+    const ms = p.sp != null ? p.sp / 3.6 : 0;
+    dist += ms * dt; maxSp = Math.max(maxSp, ms);
+    if (p.hr) { sHr += p.hr; nHr++; mHr = Math.max(mHr, p.hr); }
+    if (p.pw != null) { sP += Math.max(0, p.pw); nP++; mP = Math.max(mP, p.pw); }
+    if (p.cad) { sC += p.cad; nC++; mC = Math.max(mC, p.cad); }
+    recs.push([ts,
+      p.hr ? Math.min(254, p.hr) : 255,
+      p.cad != null ? Math.min(254, Math.round(p.cad)) : 255,
+      dist * 100,
+      p.sp != null ? Math.min(65534, ms * 1000) : 65535,
+      p.pw != null ? Math.min(65534, Math.max(0, p.pw)) : 65535]);
+  }
+  const endTs = lastTs, kc = Math.round(d[d.length - 1].kc || 0);
+  const avgHr = nHr ? sHr / nHr : 255, avgC = nC ? sC / nC : 255, avgP = nP ? sP / nP : 65535;
+  const avgSp = dur > 0 ? dist / dur * 1000 : 0;
+
+  const F0 = [[0,1,0x00],[1,2,0x84],[2,2,0x84],[3,4,0x8C],[4,4,0x86]];                  // file_id
+  def(0, 0, F0); dat(0, F0, [4, 255, 0, 1, start]);
+  const FE = [[253,4,0x86],[0,1,0x00],[1,1,0x00]];                                      // event (zamanlayıcı)
+  def(1, 21, FE); dat(1, FE, [start, 0, 0]);
+  const FR = [[253,4,0x86],[3,1,0x02],[4,1,0x02],[5,4,0x86],[6,2,0x84],[7,2,0x84]];     // record
+  def(2, 20, FR); recs.forEach(r => dat(2, FR, r));
+  dat(1, FE, [endTs, 0, 4]);
+  const FL = [[253,4,0x86],[2,4,0x86],[7,4,0x86],[8,4,0x86],[0,1,0x00],[1,1,0x00]];     // lap
+  def(3, 19, FL); dat(3, FL, [endTs, start, durMs, durMs, 9, 1]);
+  const FS = [[253,4,0x86],[2,4,0x86],[7,4,0x86],[8,4,0x86],[9,4,0x86],[11,2,0x84],[14,2,0x84],[15,2,0x84],
+              [16,1,0x02],[17,1,0x02],[18,1,0x02],[19,1,0x02],[20,2,0x84],[21,2,0x84],
+              [5,1,0x00],[6,1,0x00],[25,2,0x84],[26,2,0x84],[0,1,0x00],[1,1,0x00]];     // session
+  def(4, 18, FS);
+  dat(4, FS, [endTs, start, durMs, durMs, dist * 100, kc, avgSp, maxSp * 1000,
+              nHr ? avgHr : 255, nHr ? mHr : 255, nC ? avgC : 255, nC ? mC : 255,
+              nP ? avgP : 65535, nP ? mP : 65535, 2, 6, 0, 1, 8, 1]);
+  const FA = [[253,4,0x86],[0,4,0x86],[1,2,0x84],[2,1,0x00],[3,1,0x00],[4,1,0x00],[5,4,0x86]]; // activity
+  def(5, 34, FA);
+  dat(5, FA, [endTs, durMs, 1, 0, 26, 1, endTs - new Date().getTimezoneOffset() * 60]);
+
+  const hdr = [14, 0x20, 2132 & 0xFF, 2132 >> 8];
+  for (let i = 0; i < 4; i++) hdr.push(Math.floor(out.length / Math.pow(256, i)) & 0xFF);
+  hdr.push(0x2E, 0x46, 0x49, 0x54);                                                      // ".FIT"
+  const hc = fitCrc(hdr); hdr.push(hc & 0xFF, hc >> 8);
+  const all = hdr.concat(out); const fc = fitCrc(all); all.push(fc & 0xFF, fc >> 8);
+  return new Uint8Array(all);
+}
+$('bFit').onclick = () => {
+  if (S.hist.length < 10 || !S.startTs) { msg('Kaydedilecek yeterli veri yok.', true); return; }
+  const bytes = buildFit();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  a.download = 'antrenman-' + new Date(S.startTs).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.fit';
   a.click();
 };
 
@@ -612,8 +747,113 @@ try {   // son yüklenen antrenmanı hatırla
   const sv = JSON.parse(localStorage.getItem('nabizErgZwo') || 'null');
   if (sv && sv.txt) loadZwo(sv.txt, sv.fname, false);
 } catch (e) {}
+/* ---- Metronom (hedef kadans) ---- */
+const MET = { ctx: null, gain: null, on: false, next: 0, n: 0, timer: null };
+const metBase = () => clamp(Math.round(num('metBpm')) || 90, 30, 150);   // kayıtlı metronom hedefi
+const metBpm = () => S.stand ? S.stand.rpm : metBase();                  // ayağa kalkarken geçici hedef
+function metVol() { if (MET.gain) MET.gain.gain.value = Math.pow(clamp(num('metVol') || 0, 0, 100) / 100, 2); }
+function metEnsure() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // iOS sessiz modda da çalsın
+  if (!MET.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    MET.ctx = new AC(); MET.gain = MET.ctx.createGain(); MET.gain.connect(MET.ctx.destination);
+  }
+  if (MET.ctx.state === 'suspended') MET.ctx.resume();
+  metVol();
+}
+function metClick(t, hi) {
+  const o = MET.ctx.createOscillator(), g = MET.ctx.createGain();
+  o.type = 'sine'; o.frequency.value = hi ? 1000 : 700;
+  g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  o.connect(g); g.connect(MET.gain); o.start(t); o.stop(t + 0.09);
+  setTimeout(() => {
+    $('mDot').classList.add('on');
+    setTimeout(() => $('mDot').classList.remove('on'), 90);
+  }, Math.max(0, (t - MET.ctx.currentTime) * 1000));
+}
+function metSched() {
+  const mul = parseInt($('metMul').value) || 1, ivl = 60 / (metBpm() * mul);
+  while (MET.next < MET.ctx.currentTime + 0.15) {
+    metClick(MET.next, mul === 1 || MET.n % 2 === 0); MET.n++;
+    MET.next += ivl;
+  }
+}
+function metUI() {
+  $('bMet').textContent = MET.on ? 'Metronomu durdur' : 'Metronomu başlat';
+  $('bMet').className = MET.on ? 'stop' : 'primary';
+  metInfo();
+}
+function metStart() {
+  metEnsure();
+  MET.on = true; MET.n = 0; MET.next = MET.ctx.currentTime + 0.1;
+  metSched(); MET.timer = setInterval(metSched, 25);
+  if (!S.running) lockScreen();
+  metUI();
+}
+function metStop() {
+  MET.on = false; clearInterval(MET.timer);
+  if (!S.running) { try { wake && wake.release(); } catch (e) {} }
+  metUI();
+}
+function metInfo() {
+  const bpm = metBpm();
+  $('mSum').textContent = bpm + ' rpm' + (MET.on ? ' · açık' : '');
+  const el = $('mCad');
+  if (S.cad == null) { el.textContent = 'Ölçülen kadans: -- rpm'; el.style.color = ''; return; }
+  const diff = Math.round(S.cad) - bpm;
+  el.textContent = 'Ölçülen kadans: ' + Math.round(S.cad) + ' rpm (' + (diff > 0 ? '+' : '') + diff + ')';
+  el.style.color = Math.abs(diff) <= 3 ? 'var(--ok)' : 'var(--tg)';
+}
+function metSet(v) { $('metBpm').value = clamp(v, 30, 150); save(); metInfo(); }
+$('bMet').onclick = () => MET.on ? metStop() : metStart();
+$('mM1').onclick = () => metSet(metBase() - 1);
+$('mP1').onclick = () => metSet(metBase() + 1);
+$('mM5').onclick = () => metSet(metBase() - 5);
+$('mP5').onclick = () => metSet(metBase() + 5);
+$('metBpm').addEventListener('change', () => metSet(metBase()));
+$('metVol').addEventListener('input', metVol);
+metInfo();
+
+/* ---- Ayağa kalkma: tek düğmeyle sabit güç + düşük kadans, sonra eski ayarlara dön ---- */
+const standW = () => clamp(Math.round(num('standW')) || 0, 0, 999);
+const standRpm = () => clamp(Math.round(num('standRpm')) || 60, 30, 150);
+function standUI() {
+  const b = $('bStand');
+  if (S.stand) {
+    const left = S.stand.until ? ' · ' + fmt(Math.max(0, Math.ceil((S.stand.until - Date.now()) / 1000))) : '';
+    b.textContent = 'Oturmaya dön' + left; b.className = 'standOn';
+  } else {
+    b.textContent = 'Ayağa kalk · ' + standW() + ' W · ' + standRpm() + ' rpm'; b.className = '';
+  }
+}
+function startStand() {
+  if (!S.running || !S.cp) { msg('Ayağa kalkma için önce antrenmanı başlat.', true); return; }
+  const dur = Math.max(0, num('standDur') || 0);
+  S.stand = { prev: S.target, metOn: MET.on, rpm: standRpm(), until: dur ? Date.now() + dur * 1000 : 0 };
+  setPower(standW());
+  metEnsure();
+  if (!MET.on) metStart(); else metUI();
+  standUI();
+  msg('Ayağa kalkma: ' + standW() + ' W · ' + S.stand.rpm + ' rpm. Bitince “Oturmaya dön”e bas.');
+}
+function endStand(applyPower) {
+  const st = S.stand; if (!st) return;
+  S.stand = null;
+  if (!st.metOn && MET.on) metStop(); else metUI();
+  if (applyPower && S.running && S.cp) {
+    if (S.mode === 'man') setPower(num('manW'));
+    else if (S.mode === 'zwo' && S.z) { S.lastZw = null; S.zi = -1; zwoApply(); }
+    else { setPower(st.prev); S.lastCtl = Date.now(); }
+    msg('Önceki ayarlara dönüldü.');
+  }
+  standUI();
+}
+$('bStand').onclick = () => S.stand ? endStand(true) : startStand();
+['standW', 'standRpm'].forEach(i => $(i).addEventListener('change', standUI));
+standUI();
+
 /* açılır kapanır bölümler: durumu hatırla, açılınca grafikleri yeniden çiz */
-const FOLDS = ['zdet', 'gdet', 'sdet'];
+const FOLDS = ['zdet', 'mdet', 'gdet', 'sdet'];
 try {
   const o = JSON.parse(localStorage.getItem('nabizErgOpen') || '{}');
   FOLDS.forEach(k => { if (o[k]) $(k).open = true; });
