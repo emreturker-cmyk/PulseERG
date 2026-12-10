@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1e29">
+<title>PulseERG</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1e29; --panel:#172b39; --line:#27414f; --text:#e9f1f4; --mute:#8aa3b0;
+  --hr:#ff7f8f; --pw:#6cc8ff; --tg:#ffd36a; --ok:#6fe0a8; --bad:#ff6b6b; --tp:#4fd8c4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:max(14px,env(safe-area-inset-top)) 14px max(32px,env(safe-area-inset-bottom));max-width:600px;margin:0 auto}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:hover{border-color:var(--mute)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pw);outline-offset:2px}
+button.primary{background:var(--pw);color:#07202e;border-color:var(--pw);font-weight:700}
+button.stop{background:var(--bad);color:#2a0707;border-color:var(--bad);font-weight:700}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 12px}
+h1{font-size:1.3rem;margin:0;font-weight:650}
+.time{color:var(--mute);text-align:right;line-height:1.3}
+.time small{display:block;font-size:.85rem}
+.time b{color:var(--text);font-size:1.3rem;font-variant-numeric:tabular-nums;margin-left:6px}
+
+/* heart rate – power – cadence */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;min-width:0}
+.stat small{color:var(--mute);font-size:.82rem;display:block}
+.stat b{display:block;font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat em{display:block;font-style:normal;color:var(--mute);font-size:.8rem;white-space:nowrap}
+.stat.hr b{color:var(--hr)}
+.stat.pw b{color:var(--pw)}
+
+/* target area */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.target{margin:12px 0}
+.cap{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:.9rem;margin-bottom:10px}
+#tUnit{font-weight:700}
+#tUnit::before{content:"· ";font-weight:400;color:var(--mute)}
+.target.auto #tUnit{color:var(--hr)}
+.target.man #tUnit{color:var(--tp)}
+.digits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.col button{height:56px;font-size:1.7rem;line-height:1;padding:0}
+.dg{height:80px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;font-weight:700;
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;font-variant-numeric:tabular-nums}
+.target.auto .dg{color:var(--hr)}
+.target.man .dg{color:var(--tp)}
+
+/* start / mode */
+.actions{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
+.big{min-height:66px;font-size:1.2rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:transparent;line-height:1.25;padding:8px 4px;font-size:.82rem;min-width:0}
+.seg button + button{border-left:1px solid var(--line)}
+.seg button.act{background:var(--pw);color:#07202e;font-weight:700}
+#bStand{width:100%;margin-top:10px;min-height:52px;font-size:1rem}
+#bStand.standOn{background:var(--tp);color:#062a26;border-color:var(--tp);font-weight:700}
+#msg{margin:12px 2px 0;min-height:1.5em;color:var(--tg);font-size:.95rem}
+
+/* below: workout, metronome, chart, settings, connections */
+details.fold{margin-top:18px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:600;user-select:none;-webkit-user-select:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";color:var(--mute);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold>summary:focus-visible{outline:2px solid var(--pw);outline-offset:2px}
+details.fold[open]>summary{margin-bottom:10px}
+.sec{color:var(--mute);font-size:.9rem;margin:28px 2px 8px}
+canvas{width:100%;height:220px;background:var(--panel);border:1px solid var(--line);border-radius:14px;display:block}
+#wk{height:90px;background:var(--bg);border-radius:10px;margin:12px 0 4px}
+.zinfo{white-space:pre-line;margin:8px 0 4px;font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--text);font-size:.92rem}
+.chk input{width:20px;height:20px;flex:none}
+.legend{color:var(--mute);font-size:.86rem;margin:8px 2px 10px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 6px 0 12px;border-radius:2px}
+.legend i:first-child{margin-left:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+label{display:block;color:var(--mute);font-size:.86rem}
+input[type=number]{width:100%;margin-top:4px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+select{width:100%;margin-top:4px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
+.mrow{display:grid;grid-template-columns:64px 1fr 64px;grid-template-areas:"m1 val p1" "m5 val p5";gap:8px;align-items:stretch;margin-bottom:12px}
+.mrow button{height:50px;padding:0;font-size:1.1rem}
+.mrow .val{grid-area:val;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.mrow .val input{width:100%;margin:0;border:0;background:transparent;text-align:center;font-size:2.8rem;font-weight:700;padding:0;font-variant-numeric:tabular-nums;-moz-appearance:textfield}
+.mrow .val span{color:var(--mute);font-size:.85rem}
+.dotbeat{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .05s;flex:none}
+.dotbeat.on{background:var(--tg)}
+.crow{display:flex;align-items:center;gap:12px;margin:8px 0}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,16,22,.9);overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-start}
+.card{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:auto 0}
+.card h2{margin:0 0 12px;font-size:1.2rem}
+.card h3{margin:18px 0 8px;font-size:.92rem;color:var(--mute);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tile small{display:block;color:var(--mute);font-size:.78rem}
+.tile b{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.tile.hi b{color:var(--tp)}
+.zrow{margin:7px 0}
+.zhead{display:flex;justify-content:space-between;gap:8px;font-size:.88rem}
+.zhead small{color:var(--mute);margin-left:6px}
+.zhead span:last-child{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.zbar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:3px}
+.zbar i{display:block;height:100%}
+.sumbtn button{flex:1;min-width:120px}
+.lapbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.lapbar .lt{min-width:0;flex:1}
+.lapbar .l1{display:flex;align-items:baseline;gap:10px}
+.lapbar .l1 span{color:var(--mute);font-size:.9rem}
+.lapbar .l1 b{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.lapbar .l2{color:var(--mute);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.lapbar button{padding:8px 12px;flex:none}
+.dlnote{font-size:.9rem;margin-top:10px;word-break:break-all}
+.dlnote:empty{display:none}
+.dlnote a{color:var(--pw)}
+.lrow{padding:8px 0;border-top:1px solid var(--line)}
+.lrow .lh{display:flex;justify-content:space-between;font-weight:600}
+.lrow .ld{font-size:.88rem}
+.lrow .ls{color:var(--mute);font-size:.82rem}
+.crow button{min-width:170px}
+.conn{display:flex;align-items:center;gap:8px;color:var(--mute);min-width:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--ok)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>PulseERG</h1>
+  <div class="time"><div><span data-i="time">Time</span> <b id="vTm">0:00</b></div><small id="vKc">0 kcal · TSS 0</small></div>
+</header>
+
+<section class="trio">
+  <div class="stat hr"><small data-i="hr">Heart rate</small><b id="vHr">--</b><em>bpm</em></div>
+  <div class="stat pw"><small data-i="power">Power</small><b id="vPw">--</b><em id="vTg">W · target --</em></div>
+  <div class="stat"><small data-i="cadence">Cadence</small><b id="vCad">--</b><em>rpm</em></div>
+</section>
+
+<div class="lapbar">
+  <div class="lt"><div class="l1"><span id="lapN">Lap</span><b id="lapT">--:--</b></div><div class="l2" id="lapD"></div></div>
+  <button id="bLap" data-i="b_lap">New lap</button>
+</div>
+
+<section class="panel target auto" id="targetPanel">
+  <div class="cap"><span id="tCap">Target heart rate</span><span id="tUnit">bpm</span></div>
+  <div class="digits">
+    <div class="col"><button data-d="100" aria-label="Increase by 100">+</button><div class="dg" id="g2">1</div><button data-d="-100" aria-label="Decrease by 100">−</button></div>
+    <div class="col"><button data-d="10" aria-label="Increase by 10">+</button><div class="dg" id="g1">4</div><button data-d="-10" aria-label="Decrease by 10">−</button></div>
+    <div class="col"><button data-d="1" aria-label="Increase by 1">+</button><div class="dg" id="g0">0</div><button data-d="-1" aria-label="Decrease by 1">−</button></div>
+  </div>
+</section>
+
+<section class="actions">
+  <button id="bGo" class="primary big">Start</button>
+  <div class="seg" role="group" aria-label="Mode" data-ia="mode">
+    <button id="mAuto" class="act" data-ih="m_auto">Follow<br>heart rate</button>
+    <button id="mMan" data-ih="m_man">Manual<br>power</button>
+    <button id="mZwo" data-ih="m_zwo">Workout<br>(ZWO)</button>
+  </div>
+</section>
+<button id="bStand" type="button">Stand up</button>
+<div id="msg">To start, connect your trainer below. Without a heart-rate strap it runs in manual power mode.</div>
+
+<details class="fold" id="zdet">
+<summary data-i="s_workout">Workout (ZWO)</summary>
+<div class="panel" id="zpanel">
+  <div class="crow"><button id="bZwo" data-i="z_load">Load ZWO file</button><span class="conn" id="zName">no file selected</span></div>
+  <input type="file" id="zFile" hidden>
+  <canvas id="wk"></canvas>
+  <div class="zinfo" id="zInfo">No workout loaded yet.</div>
+  <div class="row"><button id="bPrev" data-i="z_prev">Previous step</button><button id="bSkip" data-i="z_next">Next step</button></div>
+  <label class="chk"><input type="checkbox" id="zSafe" checked><span data-i="z_safe">Heart-rate safety limit also applies in workout mode (power drops to the minimum if exceeded)</span></label>
+</div>
+</details>
+
+<details class="fold" id="mdet">
+<summary><span><span data-i="s_met">Metronome</span> <small id="mSum" style="color:var(--mute);font-weight:400"></small></span></summary>
+<div class="panel">
+  <div class="mrow">
+    <button id="mM1" style="grid-area:m1" aria-label="Decrease by 1">−1</button>
+    <div class="val"><input type="number" id="metBpm" value="90" min="30" max="150" inputmode="numeric"><span data-i="met_unit">rpm (target cadence)</span></div>
+    <button id="mP1" style="grid-area:p1" aria-label="Increase by 1">+1</button>
+    <button id="mM5" style="grid-area:m5" aria-label="Decrease by 5">−5</button>
+    <button id="mP5" style="grid-area:p5" aria-label="Increase by 5">+5</button>
+  </div>
+  <div class="row" style="align-items:center"><button id="bMet" class="primary">Start metronome</button><span class="dotbeat" id="mDot"></span></div>
+  <div class="grid" style="margin-top:14px">
+    <label><span data-i="met_mul">Beats per pedal turn</span>
+      <select id="metMul"><option value="1" data-i="met_mul1">1 (once per turn)</option><option value="2" data-i="met_mul2">2 (once per leg)</option></select>
+    </label>
+    <label><span data-i="met_vol">Volume</span><input type="range" id="metVol" min="0" max="100" value="60"></label>
+  </div>
+  <div class="zinfo" id="mCad">Measured cadence: -- rpm</div>
+  <label class="chk"><input type="checkbox" id="metAuto"><span data-i="met_auto">Run together with Start/Stop</span></label>
+</div>
+</details>
+
+<details class="fold" id="gdet">
+<summary data-i="s_chart">Chart</summary>
+<canvas id="cv"></canvas>
+<div class="legend"><i style="background:var(--hr)"></i><span data-i="lg_hr">heart rate</span><i style="background:var(--pw)"></i><span data-i="lg_pw">power</span><i style="background:var(--tg)"></i><span data-i="lg_tg">target power</span></div>
+<div class="row"><button id="bFit" class="primary" data-i="b_fit">Download FIT</button><button id="bCsv" data-i="b_csv">Download CSV</button></div>
+<div class="dlnote"></div>
+</details>
+
+<details class="fold" id="sdet">
+<summary data-i="s_settings">Settings</summary>
+<div class="panel">
+  <div class="grid">
+    <label><span data-i="l_lang">Language</span><select id="lang"><option value="en">English</option><option value="tr">Türkçe</option></select></label>
+    <label><span data-i="l_hrMax">Safety heart-rate limit (bpm)</span><input type="number" id="hrMax" value="170" min="80" max="220"></label>
+    <label><span data-i="l_maxHr">Max heart rate (bpm, for zones)</span><input type="number" id="maxHr" value="185" min="120" max="230"></label>
+    <label><span data-i="l_ftp">FTP (W, for workouts, TSS and zones)</span><input type="number" id="ftp" value="200" min="50" max="600"></label>
+    <label><span data-i="l_startP">Start power (W)</span><input type="number" id="startP" value="100" min="0" max="999"></label>
+    <label><span data-i="l_minP">Min power (W)</span><input type="number" id="minP" value="60" min="0" max="999"></label>
+    <label><span data-i="l_maxP">Max power (W)</span><input type="number" id="maxP" value="250" min="0" max="999"></label>
+    <label><span data-i="l_warm">Warm-up (min, fixed power)</span><input type="number" id="warm" value="5" min="0" max="30"></label>
+    <label><span data-i="l_intv">Adjust interval (s)</span><input type="number" id="intv" value="5" min="3" max="60"></label>
+    <label><span data-i="l_kp">Gain (W/bpm)</span><input type="number" id="kp" value="1" min="0.1" max="5" step="0.1"></label>
+    <label><span data-i="l_step">Max step (W)</span><input type="number" id="step" value="5" min="1" max="30"></label>
+    <label><span data-i="l_dead">Dead band (± bpm)</span><input type="number" id="dead" value="1" min="0" max="10"></label>
+    <label><span data-i="l_standW">Stand-up power (W)</span><input type="number" id="standW" value="180" min="0" max="999"></label>
+    <label><span data-i="l_standRpm">Stand-up cadence (rpm)</span><input type="number" id="standRpm" value="60" min="30" max="150"></label>
+    <label><span data-i="l_standDur">Auto return (s, 0 = manual)</span><input type="number" id="standDur" value="0" min="0" max="3600"></label>
+    <label><span data-i="l_eff">Calorie efficiency (%)</span><input type="number" id="eff" value="24" min="15" max="35"></label>
+  </div>
+  <input type="hidden" id="tHR" value="140">
+  <input type="hidden" id="manW" value="100">
+</div>
+</details>
+
+<div class="sec" data-i="s_conn">Connections</div>
+<div class="panel" id="conn">
+  <div class="crow"><button id="bTr" data-i="b_tr">Connect trainer</button><span class="conn"><span class="dot" id="dTr"></span><span id="nTr">not connected</span></span></div>
+  <div class="crow"><button id="bHr" data-i="b_hr">Connect heart-rate strap</button><span class="conn"><span class="dot" id="dHr"></span><span id="nHr">not connected</span></span></div>
+</div>
+
+<div class="modal" id="sumModal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sumTitle">
+    <h2 id="sumTitle">Workout summary</h2>
+    <div class="tiles" id="sumTiles"></div>
+    <h3 id="sumLapT" data-i="sum_laps">Laps</h3><div id="sumLaps"></div>
+    <h3 id="sumPzT">Time in power zones</h3><div id="sumPz"></div>
+    <h3 id="sumHzT">Time in heart-rate zones</h3><div id="sumHz"></div>
+    <div class="row sumbtn" style="margin-top:18px">
+      <button id="bSumFit" class="primary" data-i="b_fit">Download FIT</button>
+      <button id="bSumCsv" data-i="b_csv">Download CSV</button>
+    </div>
+    <div class="dlnote"></div>
+    <div class="row sumbtn">
+      <button id="bSumResume" data-i="sum_resume">Resume workout</button>
+      <button id="bSumDone">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const S = { cp:null, trDev:null, hrDev:null, hr:null, hrTs:0, hrBuf:[], pw:null, cad:null, sp:null,
+            target:0, running:false, mode:'auto', el:0, lastTick:Date.now(), lastCtl:0, hrBase:null, hrLearnAfter:0, hist:[], ctrlOK:false,
+            z:null, zt:0, zAdj:0, zi:-1, lastZw:null, kj:0, laps:[], lap:null, lapPend:null };
+const kcal = () => (S.kj || 0) / 4.184 / (clamp(parseFloat(document.getElementById('eff').value) || 24, 15, 35) / 100);
+const num = id => parseFloat($(id).value);
+let msgUsed = false;
+const msg = (text, bad) => { msgUsed = true; $('msg').textContent = text; $('msg').style.color = bad ? 'var(--bad)' : 'var(--tg)'; };
+const toEl = id => {
+  const d = $(id).closest('details'); if (d) d.open = true;
+  $(id).scrollIntoView({ behavior:'smooth', block:'center' });
+};
+
+/* ---- i18n ---- */
+let LANG = 'en';
+const I18N = {
+  en: {
+    time:'Time', hr:'Heart rate', power:'Power', cadence:'Cadence', w_target:'W · target {w}',
+    cap_hr:'Target heart rate', cap_pw:'Target power', cap_zwo:'Target power (workout)', u_watts:'watts', adj:'{a} W offset',
+    inc:'Increase by {n}', dec:'Decrease by {n}', mode:'Mode', start:'Start', stop:'Stop',
+    m_auto:'Follow<br>heart rate', m_man:'Manual<br>power', m_zwo:'Workout<br>(ZWO)',
+    stand_btn:'Stand up · {w} W · {r} rpm', stand_back:'Back to seat',
+    hint:'To start, connect your trainer below. Without a heart-rate strap it runs in manual power mode.',
+    s_workout:'Workout (ZWO)', z_load:'Load ZWO file', z_nofile:'no file selected', z_none:'No workout loaded yet.',
+    z_prev:'Previous step', z_next:'Next step',
+    z_safe:'Heart-rate safety limit also applies in workout mode (power drops to the minimum if exceeded)',
+    z_done:'Workout finished. Press Start to begin again.\nTotal {t}',
+    z_line:'{l} · {r} left · {w} W', z_nextl:'Next: {n} ({d}, {w} W)', z_last:'Next: last step', z_total:'Total {a} / {b}',
+    z_profile_ph:'Workout profile will appear here',
+    s_met:'Metronome', met_unit:'rpm (target cadence)', met_start:'Start metronome', met_stop:'Stop metronome',
+    met_mul:'Beats per pedal turn', met_mul1:'1 (once per turn)', met_mul2:'2 (once per leg)', met_vol:'Volume',
+    met_cad:'Measured cadence: {c} rpm ({d})', met_cad_none:'Measured cadence: -- rpm',
+    met_auto:'Run together with Start/Stop', met_on:' · on',
+    s_chart:'Chart', lg_hr:'heart rate', lg_pw:'power', lg_tg:'target power', b_fit:'Download FIT', b_csv:'Download CSV',
+    s_settings:'Settings', l_lang:'Language', l_hrMax:'Safety heart-rate limit (bpm)', l_startP:'Start power (W)',
+    l_minP:'Min power (W)', l_maxP:'Max power (W)', l_warm:'Warm-up (min, fixed power)', l_intv:'Adjust interval (s)',
+    l_kp:'Gain (W/bpm)', l_step:'Max step (W)', l_dead:'Dead band (± bpm)', l_standW:'Stand-up power (W)',
+    l_standRpm:'Stand-up cadence (rpm)', l_standDur:'Auto return (s, 0 = manual)', l_eff:'Calorie efficiency (%)',
+    s_conn:'Connections', b_tr:'Connect trainer', b_hr:'Connect heart-rate strap', c_off:'not connected',
+    c_lost:'connection lost', hr_strap:'Heart-rate strap',
+    m_cmd_fail:'Trainer command failed: {e}', m_cmd_rej:'Trainer rejected the command (op {op}, code {c})',
+    m_tr_connecting:'Connecting to trainer…', m_tr_lost:'Trainer connection lost – reconnecting…',
+    m_tr_ok:'Trainer connected.', m_tr_fail:'Could not connect to trainer: {e}',
+    m_hr_ok:'Heart-rate strap connected.', m_hr_fail:'Could not connect to heart-rate strap: {e}',
+    err_xml:'invalid XML', err_nowo:'<workout> not found', err_nosteps:'no steps found',
+    seg_warm:'Warm-up', seg_cool:'Cool-down', seg_ramp:'Ramp', seg_steady:'Steady power',
+    seg_int:'Interval {i}/{r}', seg_rest:'Rest {i}/{r}', seg_free:'Free ride', seg_max:'Max effort',
+    m_stop_first:'Stop the workout first.', m_zwo_loaded:'Workout loaded: {n}. Check your FTP in Settings.',
+    m_zwo_fail:'Could not read ZWO: {e}', m_done:'Workout complete.',
+    m_step:'Step: {l} – {w} W', m_hr_limit:'Heart rate at the safety limit – power reduced to minimum.',
+    m_need_tr:'Connect your trainer below first.', m_need_zwo:'Load a ZWO file first (Workout section).',
+    m_start_nohr:'No heart-rate data – started in manual power mode. Adjust power with + / −.',
+    m_start_auto:'Started. Power stays fixed during warm-up.', m_start_zwo:'Workout started.',
+    m_start_zwo_r:'Workout resumed.', m_start_man:'Started. Adjust power with + / −.',
+    m_stopped:'Stopped.',
+    m_mode_man:'Manual mode: fixed power.', m_mode_auto:'Heart-rate auto mode.',
+    m_no_hr_sig:'No heart-rate signal – holding power.', m_on_target:'On target: {h} bpm',
+    m_ctl:'HR {h} → target {t} | power {p} W', m_warm:'Warm-up: {s} s left',
+    m_no_data:'No data to download.', m_no_fit:'Not enough data to save.',
+    m_no_bt:'This browser does not support Web Bluetooth. Use desktop Chrome/Edge, Android Chrome, or Bluefy on iOS.',
+    m_stand_need:'Start a workout first to use stand-up mode.',
+    m_stand_on:'Standing: {w} W · {r} rpm. Press “Back to seat” when done.', m_stand_off:'Back to previous settings.',
+    l_maxHr:'Max heart rate (bpm, for zones)', l_ftp:'FTP (W, for workouts, TSS and zones)', c_retry:'reconnecting…',
+    m_resume_connect:'Workout restored. Connect your trainer to continue.',
+    m_resumed:'Reconnected – workout resumed.',
+    m_reconnect_fail:'Could not reconnect. Tap “Connect trainer” to continue the workout.',
+    sum_title:'Workout summary', sum_title_rec:'Unfinished workout found', sum_dur:'Duration', sum_kcal:'Calories',
+    sum_tss:'TSS', sum_np:'Normalized power', sum_if:'Intensity factor', sum_avgp:'Avg power', sum_avgh:'Avg heart rate',
+    sum_maxh:'Max heart rate', sum_cad:'Avg cadence', sum_dist:'Distance',
+    sum_pz:'Time in power zones (FTP {f} W)', sum_hz:'Time in heart-rate zones (max {h} bpm)',
+    sum_resume:'Resume workout', sum_done:'Done', sum_discard:'Discard',
+    zp1:'Recovery', zp2:'Endurance', zp3:'Tempo', zp4:'Threshold', zp5:'VO2max', zp6:'Anaerobic', zp7:'Neuromuscular',
+    zh1:'Very light', zh2:'Light', zh3:'Moderate', zh4:'Hard', zh5:'Maximum',
+    lap:'Lap', lap_n:'Lap {n}', lap_avg:'avg', b_lap:'New lap', lap_stand:'Stand-up', sum_laps:'Laps',
+    dl_tap:'If nothing happens, tap here to save: {name} ({kb} KB)'
+  },
+  tr: {
+    time:'Süre', hr:'Nabız', power:'Ölçülen güç', cadence:'Kadans', w_target:'W · hedef {w}',
+    cap_hr:'Hedef nabız', cap_pw:'Hedef güç', cap_zwo:'Hedef güç (antrenman)', u_watts:'watt', adj:'{a} W ayar',
+    inc:'{n} artır', dec:'{n} azalt', mode:'Mod', start:'Başlat', stop:'Durdur',
+    m_auto:'Nabıza<br>göre', m_man:'Manuel<br>sabit güç', m_zwo:'Antrenman<br>(ZWO)',
+    stand_btn:'Ayağa kalk · {w} W · {r} rpm', stand_back:'Oturmaya dön',
+    hint:'Başlamak için aşağıdan trainer’ı bağla. Nabız bandı yoksa manuel güç modunda çalışır.',
+    s_workout:'Antrenman (ZWO)', z_load:'ZWO dosyası yükle', z_nofile:'dosya seçilmedi', z_none:'Henüz antrenman yüklenmedi.',
+    z_prev:'Önceki adım', z_next:'Sonraki adım',
+    z_safe:'Nabız güvenlik sınırı antrenman modunda da geçerli (aşılırsa güç min. değere iner)',
+    z_done:'Antrenman bitti. Yeniden başlamak için Başlat’a bas.\nToplam {t}',
+    z_line:'{l} · kalan {r} · {w} W', z_nextl:'Sonraki: {n} ({d}, {w} W)', z_last:'Sonraki: son adım', z_total:'Toplam {a} / {b}',
+    z_profile_ph:'Antrenman profili burada görünecek',
+    s_met:'Metronom', met_unit:'rpm (hedef kadans)', met_start:'Metronomu başlat', met_stop:'Metronomu durdur',
+    met_mul:'Vuruş / pedal turu', met_mul1:'1 (her turda bir)', met_mul2:'2 (her ayakta bir)', met_vol:'Ses seviyesi',
+    met_cad:'Ölçülen kadans: {c} rpm ({d})', met_cad_none:'Ölçülen kadans: -- rpm',
+    met_auto:'Başlat/Durdur ile birlikte çalışsın', met_on:' · açık',
+    s_chart:'Grafik', lg_hr:'nabız', lg_pw:'güç', lg_tg:'hedef güç', b_fit:'FIT indir', b_csv:'CSV indir',
+    s_settings:'Ayarlar', l_lang:'Dil', l_hrMax:'Güvenlik üst sınırı (bpm)', l_startP:'Başlangıç gücü (W)',
+    l_minP:'Min güç (W)', l_maxP:'Max güç (W)', l_warm:'Isınma (dk, güç sabit)', l_intv:'Ayar aralığı (sn)',
+    l_kp:'Kazanç (W/bpm)', l_step:'Maks. adım (W)', l_dead:'Ölü bölge (± bpm)', l_standW:'Ayağa kalkma gücü (W)',
+    l_standRpm:'Ayağa kalkma kadansı (rpm)', l_standDur:'Otomatik dönüş (sn, 0 = elle)', l_eff:'Kalori için verimlilik (%)',
+    s_conn:'Bağlantılar', b_tr:'Trainer bağla', b_hr:'Nabız bandı bağla', c_off:'bağlı değil',
+    c_lost:'bağlantı koptu', hr_strap:'Nabız bandı',
+    m_cmd_fail:'Trainer komutu başarısız: {e}', m_cmd_rej:'Trainer komutu reddetti (op {op}, kod {c})',
+    m_tr_connecting:'Trainer’a bağlanılıyor…', m_tr_lost:'Trainer bağlantısı koptu – yeniden bağlanılıyor…',
+    m_tr_ok:'Trainer bağlandı.', m_tr_fail:'Trainer bağlanamadı: {e}',
+    m_hr_ok:'Nabız bandı bağlandı.', m_hr_fail:'Nabız bandı bağlanamadı: {e}',
+    err_xml:'geçersiz XML', err_nowo:'<workout> bulunamadı', err_nosteps:'adım bulunamadı',
+    seg_warm:'Isınma', seg_cool:'Soğuma', seg_ramp:'Rampa', seg_steady:'Sabit güç',
+    seg_int:'Interval {i}/{r}', seg_rest:'Dinlenme {i}/{r}', seg_free:'Serbest sürüş', seg_max:'Maksimum çaba',
+    m_stop_first:'Önce antrenmanı durdur.', m_zwo_loaded:'Antrenman yüklendi: {n}. FTP değerini Ayarlar’dan kontrol et.',
+    m_zwo_fail:'ZWO okunamadı: {e}', m_done:'Antrenman tamamlandı.',
+    m_step:'Adım: {l} – {w} W', m_hr_limit:'Nabız güvenlik sınırında – güç minimuma indirildi.',
+    m_need_tr:'Önce aşağıdan trainer’ı bağla.', m_need_zwo:'Önce ZWO dosyası yükle (Antrenman bölümü).',
+    m_start_nohr:'Nabız verisi yok – manuel güç modunda başladı. Gücü + / − ile ayarla.',
+    m_start_auto:'Başladı. Isınma boyunca güç sabit.', m_start_zwo:'Antrenman başladı.',
+    m_start_zwo_r:'Antrenman kaldığı yerden devam ediyor.', m_start_man:'Başladı. Gücü + / − ile ayarla.',
+    m_stopped:'Durduruldu.',
+    m_mode_man:'Manuel mod: güç sabit.', m_mode_auto:'Nabıza göre otomatik mod.',
+    m_no_hr_sig:'Nabız sinyali yok – güç sabit tutuluyor.', m_on_target:'Hedef nabızda: {h} bpm',
+    m_ctl:'Nabız {h} → hedef {t} | güç {p} W', m_warm:'Isınma: {s} sn kaldı',
+    m_no_data:'İndirilecek veri yok.', m_no_fit:'Kaydedilecek yeterli veri yok.',
+    m_no_bt:'Bu tarayıcı Web Bluetooth desteklemiyor. Masaüstü Chrome/Edge, Android Chrome veya iOS’ta Bluefy kullan.',
+    m_stand_need:'Ayağa kalkma için önce antrenmanı başlat.',
+    m_stand_on:'Ayağa kalkma: {w} W · {r} rpm. Bitince “Oturmaya dön”e bas.', m_stand_off:'Önceki ayarlara dönüldü.',
+    l_maxHr:'Maks. nabız (bpm, bölgeler için)', l_ftp:'FTP (W, antrenman, TSS ve bölgeler için)', c_retry:'yeniden bağlanıyor…',
+    m_resume_connect:'Antrenman geri yüklendi. Devam etmek için trainer’ı bağla.',
+    m_resumed:'Yeniden bağlandı – antrenman devam ediyor.',
+    m_reconnect_fail:'Yeniden bağlanılamadı. Antrenmana devam etmek için “Trainer bağla”ya bas.',
+    sum_title:'Antrenman özeti', sum_title_rec:'Yarım kalan antrenman bulundu', sum_dur:'Süre', sum_kcal:'Kalori',
+    sum_tss:'TSS', sum_np:'Normalize güç', sum_if:'Yoğunluk faktörü', sum_avgp:'Ort. güç', sum_avgh:'Ort. nabız',
+    sum_maxh:'Maks. nabız', sum_cad:'Ort. kadans', sum_dist:'Mesafe',
+    sum_pz:'Güç bölgelerinde süre (FTP {f} W)', sum_hz:'Nabız bölgelerinde süre (maks. {h} bpm)',
+    sum_resume:'Antrenmana devam et', sum_done:'Bitti', sum_discard:'Sil',
+    zp1:'Toparlanma', zp2:'Dayanıklılık', zp3:'Tempo', zp4:'Eşik', zp5:'VO2max', zp6:'Anaerobik', zp7:'Nöromüsküler',
+    zh1:'Çok hafif', zh2:'Hafif', zh3:'Orta', zh4:'Sert', zh5:'Maksimum',
+    lap:'Tur', lap_n:'Tur {n}', lap_avg:'ort.', b_lap:'Yeni tur', lap_stand:'Ayakta', sum_laps:'Turlar',
+    dl_tap:'Bir şey olmazsa kaydetmek için buraya dokun: {name} ({kb} KB)'
+  }
+};
+const t = (k, v) => {
+  let out = (I18N[LANG] && I18N[LANG][k]) ?? I18N.en[k] ?? k;
+  if (v) for (const x in v) out = out.split('{' + x + '}').join(v[x]);
+  return out;
+};
+function hintUI() {
+  $('msg').textContent = t(NO_BT ? 'm_no_bt' : 'hint');
+  $('msg').style.color = NO_BT ? 'var(--bad)' : 'var(--tg)';
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-ih]').forEach(el => { el.innerHTML = t(el.dataset.ih); });
+  document.querySelectorAll('[data-ia]').forEach(el => el.setAttribute('aria-label', t(el.dataset.ia)));
+  document.querySelectorAll('.col button').forEach(b => {
+    const d = parseInt(b.dataset.d); b.setAttribute('aria-label', t(d > 0 ? 'inc' : 'dec', { n: Math.abs(d) }));
+  });
+  [['mM1', -1], ['mP1', 1], ['mM5', -5], ['mP5', 5]].forEach(([id, d]) =>
+    $(id).setAttribute('aria-label', t(d > 0 ? 'inc' : 'dec', { n: Math.abs(d) })));
+  if (!msgUsed) hintUI();
+  $('vTg').textContent = t('w_target', { w: S.target || '--' });
+  renderTarget(); connUI(); zNameUI(); updateZinfo(); goUI(); metUI(); standUI(); drawWk();
+  if (!$('sumModal').hidden) renderSummary();
+  loadText(); lapUI();
+}
+
+/* ---- persist settings ---- */
+const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead','ftp','metBpm','metVol','metMul','standW','standRpm','standDur','eff','lang','maxHr'];
+function save() {
+  try {
+    const o = Object.fromEntries(IDS.map(k => [k, $(k).value]));
+    o.zSafe = $('zSafe').checked ? '1' : '0';
+    o.metAuto = $('metAuto').checked ? '1' : '0';
+    localStorage.setItem('pulseerg', JSON.stringify(o));
+  } catch (e) {}
+}
+try {
+  const saved = JSON.parse(localStorage.getItem('pulseerg') || '{}');
+  IDS.forEach(i => { if (saved[i] != null) $(i).value = saved[i]; });
+  if (saved.zSafe != null) $('zSafe').checked = saved.zSafe === '1';
+  if (saved.metAuto != null) $('metAuto').checked = saved.metAuto === '1';
+} catch (e) {}
+LANG = $('lang').value === 'tr' ? 'tr' : 'en';
+IDS.forEach(i => $(i).addEventListener('change', save));
+$('zSafe').addEventListener('change', save);
+$('metAuto').addEventListener('change', save);
+$('ftp').addEventListener('change', () => { renderTarget(); updateZinfo(); });
+
+/* ---- target area (digit-by-digit +/−) ---- */
+const RNG = { auto: [40, 220], man: [0, 999] };
+const tKey = () => S.mode === 'auto' ? 'tHR' : 'manW';
+function zBaseW() {
+  if (!S.z) return 0;
+  const i = zwoAt(S.zt) || zwoAt(0);
+  return i ? i.watts : 0;
+}
+function renderTarget() {
+  let v, cap, unit, cls;
+  if (S.mode === 'zwo') {
+    v = clamp(zBaseW() + S.zAdj, 0, 999);
+    cap = t('cap_zwo');
+    unit = t('u_watts') + (S.zAdj ? ' (' + t('adj', { a: (S.zAdj > 0 ? '+' : '') + S.zAdj }) + ')' : ''); cls = 'man';
+  } else {
+    const [lo, hi] = RNG[S.mode];
+    v = clamp(Math.round(num(tKey())) || 0, lo, hi);
+    cap = S.mode === 'auto' ? t('cap_hr') : t('cap_pw');
+    unit = S.mode === 'auto' ? 'bpm' : t('u_watts'); cls = S.mode;
+  }
+  const s = String(v).padStart(3, '0');
+  $('g2').textContent = s[0]; $('g1').textContent = s[1]; $('g0').textContent = s[2];
+  $('tCap').textContent = cap; $('tUnit').textContent = unit;
+  $('targetPanel').className = 'panel target ' + cls;
+}
+document.querySelectorAll('.col button').forEach(b => b.onclick = () => {
+  const d = parseInt(b.dataset.d);
+  if (S.mode === 'zwo') {
+    const base = zBaseW();
+    S.zAdj = clamp(base + S.zAdj + d, 0, 999) - base;
+    renderTarget();
+    if (S.running && S.cp) zwoApply();
+    return;
+  }
+  const [lo, hi] = RNG[S.mode], k = tKey();
+  const v = clamp((Math.round(num(k)) || 0) + d, lo, hi);
+  $(k).value = v; save(); renderTarget();
+  if (S.mode === 'man' && S.running && S.cp && !S.stand) setPower(v);
+});
+
+/* ---- FTMS (trainer) ---- */
+const FTMS = 0x1826, BIKE = 0x2AD2, CPT = 0x2AD9;
+let q = Promise.resolve();
+function cpWrite(bytes) {
+  q = q.then(() => {
+    const d = new Uint8Array(bytes);
+    return S.cp.writeValueWithResponse ? S.cp.writeValueWithResponse(d) : S.cp.writeValue(d);
+  }).catch(e => msg(t('m_cmd_fail', { e: e.message }), true));
+  return q;
+}
+function setPower(w) {
+  w = Math.round(clamp(w, 0, 2000));
+  S.target = w;
+  $('vTg').textContent = t('w_target', { w });
+  return cpWrite([0x05, w & 0xff, (w >> 8) & 0xff]);
+}
+
+function onBike(e) {
+  const dv = e.target.value; let o = 2; const f = dv.getUint16(0, true);
+  if (!(f & 1))  { S.sp = dv.getUint16(o, true) / 100; o += 2; }
+  if (f & 2)     o += 2;
+  if (f & 4)     { S.cad = dv.getUint16(o, true) / 2; o += 2; }
+  if (f & 8)     o += 2;
+  if (f & 16)    o += 3;
+  if (f & 32)    o += 2;
+  if (f & 64)    { S.pw = dv.getInt16(o, true); o += 2; }
+  if (f & 128)   o += 2;
+  if (f & 256)   o += 5;
+  if (f & 512)   { const h = dv.getUint8(o); if (h > 0 && !S.hrDev) pushHR(h); o += 1; }
+  render();
+}
+function onCP(e) {
+  const dv = e.target.value;
+  if (dv.getUint8(0) !== 0x80) return;
+  const op = dv.getUint8(1), res = dv.getUint8(2);
+  if (res === 1) { if (op === 0x00) S.ctrlOK = true; return; }
+  if (res === 5) { S.ctrlOK = false; cpWrite([0x00]); return; }
+  msg(t('m_cmd_rej', { op, c: res }), true);
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const RC = { fast: 2000, slow: 4000, tries: 40 };      // auto-reconnect pacing (about 2.5 minutes in total)
+const HOOKED = new WeakSet();
+async function attachTrainer(dev) {
+  const srv = await dev.gatt.connect();
+  const svc = await srv.getPrimaryService(FTMS);
+  const bike = await svc.getCharacteristic(BIKE);
+  const cp = await svc.getCharacteristic(CPT);
+  await cp.startNotifications(); cp.addEventListener('characteristicvaluechanged', onCP);
+  await bike.startNotifications(); bike.addEventListener('characteristicvaluechanged', onBike);
+  S.cp = cp; S.trDev = S.trLast = dev;
+  if (!HOOKED.has(dev)) { HOOKED.add(dev); dev.addEventListener('gattserverdisconnected', onTrDisc); }
+  await cpWrite([0x00]);
+  setConn('Tr', 'on', dev.name || 'Trainer');
+}
+function onTrDisc() {
+  S.cp = null; S.trDev = null; setConn('Tr', 'lost');
+  if (S.running) { S.autoResume = true; msg(t('m_tr_lost'), true); }
+  stopSession(true);                                   // keeps the data (autosaved), pauses the clock
+  reconnect('Tr');
+}
+async function reconnect(k) {
+  const dev = k === 'Tr' ? S.trLast : S.hrLast;
+  if (!dev || S['rc' + k]) return;
+  S['rc' + k] = true; setConn(k, 'retry');
+  for (let i = 0; i < RC.tries && S['rc' + k]; i++) {
+    await sleep(i < 5 ? RC.fast : RC.slow);
+    if (!S['rc' + k]) return;                          // the user connected manually in the meantime
+    try {
+      await (k === 'Tr' ? attachTrainer(dev) : attachHr(dev));
+      S['rc' + k] = false;
+      if (k === 'Tr') await resumeAfterReconnect();
+      return;
+    } catch (e) { /* still out of range – keep trying */ }
+  }
+  if (S['rc' + k]) { S['rc' + k] = false; setConn(k, 'lost'); if (k === 'Tr' && S.autoResume) msg(t('m_reconnect_fail'), true); }
+}
+async function resumeAfterReconnect() {
+  if (!S.autoResume) return;
+  S.autoResume = false; S.cont = true;
+  await startSession();
+  if (S.running) msg(t('m_resumed'));
+}
+$('bTr').onclick = async () => {
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [FTMS] }] });
+    S.rcTr = false;
+    msg(t('m_tr_connecting'));
+    await attachTrainer(dev);
+    msg(t('m_tr_ok'));
+    await resumeAfterReconnect();
+  } catch (e) { msg(t('m_tr_fail', { e: e.message }), true); }
+};
+
+/* ---- Heart-rate strap ---- */
+function pushHR(v) {
+  const now = Date.now();
+  if (!Number.isFinite(v) || v <= 0) return;
+  if (now - S.hrTs > 10000) S.hrBuf.length = 0;
+  S.hr = v; S.hrTs = now;
+  S.hrBuf.push([now, v]);
+  while (S.hrBuf.length && now - S.hrBuf[0][0] > 30000) S.hrBuf.shift();
+}
+function onHR(e) {
+  const dv = e.target.value, f = dv.getUint8(0);
+  pushHR(f & 1 ? dv.getUint16(1, true) : dv.getUint8(1));
+  render();
+}
+async function attachHr(dev) {
+  const srv = await dev.gatt.connect();
+  const svc = await srv.getPrimaryService('heart_rate');
+  const ch = await svc.getCharacteristic('heart_rate_measurement');
+  await ch.startNotifications(); ch.addEventListener('characteristicvaluechanged', onHR);
+  S.hrDev = S.hrLast = dev;
+  if (!HOOKED.has(dev)) { HOOKED.add(dev); dev.addEventListener('gattserverdisconnected', onHrDisc); }
+  setConn('Hr', 'on', dev.name || t('hr_strap'));
+}
+function onHrDisc() { S.hrDev = null; setConn('Hr', 'lost'); reconnect('Hr'); }
+$('bHr').onclick = async () => {
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+    S.rcHr = false;
+    await attachHr(dev);
+    msg(t('m_hr_ok'));
+  } catch (e) { msg(t('m_hr_fail', { e: e.message }), true); }
+};
+function setConn(k, st, name) { S['c' + k] = { st, name }; connUI(); }
+function connUI() {
+  ['Tr', 'Hr'].forEach(k => {
+    const c = S['c' + k] || { st: 'off' };
+    $('d' + k).classList.toggle('on', c.st === 'on');
+    $('n' + k).textContent = c.st === 'on' ? c.name : t(c.st === 'lost' ? 'c_lost' : c.st === 'retry' ? 'c_retry' : 'c_off');
+  });
+}
+
+/* ---- ZWO file ---- */
+function parseZwo(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error(t('err_xml'));
+  const wo = doc.querySelector('workout');
+  if (!wo) throw new Error(t('err_nowo'));
+  const name = (doc.querySelector('workout_file > name') || {}).textContent || '';
+  const n = (el, a, def) => { const v = parseFloat(el.getAttribute(a)); return isNaN(v) ? def : v; };
+  const f = v => v > 3 ? v / 100 : v;               // convert "75" (percent) to 0.75
+  const segs = []; let last = 0.5;
+  const add = (dur, p0, p1, lk, free, lp) => { if (dur > 0) segs.push({ dur, p0, p1, lk, lp: lp || {}, free: !!free }); last = p1; };
+  for (const el of wo.children) {
+    const d = n(el, 'Duration', 0);
+    switch (el.localName) {
+      case 'Warmup':   add(d, f(n(el, 'PowerLow', .25)), f(n(el, 'PowerHigh', .75)), 'seg_warm'); break;
+      case 'Cooldown': add(d, f(n(el, 'PowerLow', .75)), f(n(el, 'PowerHigh', .25)), 'seg_cool'); break;
+      case 'Ramp':     add(d, f(n(el, 'PowerLow', .5)),  f(n(el, 'PowerHigh', .75)), 'seg_ramp'); break;
+      case 'SteadyState': { const p = f(n(el, 'Power', n(el, 'PowerLow', .5))); add(d, p, p, 'seg_steady'); break; }
+      case 'IntervalsT': {
+        const r = n(el, 'Repeat', 1), on = n(el, 'OnDuration', 0), off = n(el, 'OffDuration', 0);
+        const pon = f(n(el, 'OnPower', 1)), poff = f(n(el, 'OffPower', .5));
+        for (let i = 1; i <= r; i++) { add(on, pon, pon, 'seg_int', false, { i, r }); add(off, poff, poff, 'seg_rest', false, { i, r }); }
+        break;
+      }
+      case 'FreeRide':  add(d, last, last, 'seg_free', true); break;
+      case 'MaxEffort': add(d, last, last, 'seg_max', true); break;
+    }
+  }
+  let acc = 0; segs.forEach(s => { s.t0 = acc; acc += s.dur; });
+  return { name: name.trim(), segs, total: acc };
+}
+const segLabel = s => t(s.lk, s.lp);
+function zwoAt(t) {
+  const z = S.z; if (!z || t >= z.total) return null;
+  const ftp = num('ftp') || 200;
+  for (let i = 0; i < z.segs.length; i++) {
+    const s = z.segs[i];
+    if (t < s.t0 + s.dur) {
+      const p = s.p0 + (s.p1 - s.p0) * ((t - s.t0) / s.dur);
+      return { i, seg: s, p, watts: Math.round(p * ftp), remain: s.t0 + s.dur - t };
+    }
+  }
+  return null;
+}
+function zNameUI() { $('zName').textContent = S.z ? (S.z.name || S.zFname) + ' · ' + fmt(S.z.total) : t('z_nofile'); }
+function loadZwo(txt, fname, activate) {
+  const z = parseZwo(txt);
+  if (!z.segs.length) throw new Error(t('err_nosteps'));
+  S.z = z; S.zt = 0; S.zAdj = 0; S.zi = -1; S.lastZw = null;
+  S.zFname = fname; zNameUI();
+  try { localStorage.setItem('pulseergZwo', JSON.stringify({ txt, fname })); } catch (e) {}
+  if (activate) setMode('zwo');
+  renderTarget(); updateZinfo(); drawWk();
+}
+$('bZwo').onclick = () => { if (S.running) msg(t('m_stop_first'), true); else $('zFile').click(); };
+$('zFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    loadZwo(await file.text(), file.name, true);
+    msg(t('m_zwo_loaded', { n: S.z.name || file.name }));
+  } catch (err) { msg(t('m_zwo_fail', { e: err.message }), true); }
+};
+$('bSkip').onclick = () => {
+  const info = S.z && zwoAt(S.zt); if (!info) return;
+  S.zt = info.seg.t0 + info.seg.dur + 0.001;
+  if (S.running && S.cp) zwoApply(); else { renderTarget(); updateZinfo(); drawWk(); }
+};
+$('bPrev').onclick = () => {
+  if (!S.z) return;
+  const info = zwoAt(S.zt);
+  const i = info ? info.i : S.z.segs.length;      // finished workout: go to the last step
+  S.zt = S.z.segs[Math.max(0, i - 1)].t0;
+  S.zi = -1; S.lastZw = null;
+  if (S.running && S.cp) zwoApply(); else { renderTarget(); updateZinfo(); drawWk(); }
+};
+
+function zwoApply() {
+  if (S.stand) return;            // power is fixed while standing; the right step is applied on return
+  const info = zwoAt(S.zt);
+  if (!info) {
+    S.zt = 0; S.zi = -1; S.lastZw = null;
+    stopSession(); msg(t('m_done'));
+    return;
+  }
+  let w = clamp(info.watts + S.zAdj, 0, 2000), safe = false;
+  if ($('zSafe').checked && Date.now() - S.hrTs < 10000) {
+    const hr = avgHR();
+    if (hr != null && hr >= num('hrMax')) { w = Math.min(w, num('minP')); safe = true; }
+  }
+  if (info.i !== S.zi) { S.zi = info.i; msg(t('m_step', { l: segLabel(info.seg), w })); }
+  if (safe) msg(t('m_hr_limit'), true);
+  if (w !== S.lastZw) { S.lastZw = w; setPower(w); }
+}
+function updateZinfo() {
+  const z = S.z;
+  if (!z) { $('zInfo').textContent = t('z_none'); return; }
+  const info = zwoAt(S.zt), tot = fmt(z.total);
+  if (!info) { $('zInfo').textContent = t('z_done', { t: tot }); return; }
+  const ftp = num('ftp') || 200, nx = z.segs[info.i + 1];
+  const nxW = nx ? Math.round(nx.p0 * ftp) : 0;
+  $('zInfo').textContent =
+    t('z_line', { l: segLabel(info.seg), r: fmt(Math.ceil(info.remain)), w: info.watts + S.zAdj }) + '\n' +
+    (nx ? t('z_nextl', { n: segLabel(nx), d: fmt(nx.dur), w: nxW }) : t('z_last')) + '\n' +
+    t('z_total', { a: fmt(S.zt), b: tot });
+}
+function drawWk() {
+  const c = $('wk'), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (!w) return;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const z = S.z;
+  if (!z) {
+    g.fillStyle = css('--mute'); g.font = '13px system-ui'; g.textAlign = 'center';
+    g.fillText(t('z_profile_ph'), w / 2, h / 2 + 4); return;
+  }
+  const pmax = Math.max(0.5, ...z.segs.map(s => Math.max(s.p0, s.p1))) * 1.1;
+  const X = t => t / z.total * w, Y = p => h - 3 - (p / pmax) * (h - 8);
+  const path = () => {
+    g.beginPath(); g.moveTo(0, h);
+    z.segs.forEach(s => { g.lineTo(X(s.t0), Y(s.p0)); g.lineTo(X(s.t0 + s.dur), Y(s.p1)); });
+    g.lineTo(w, h); g.closePath();
+  };
+  g.fillStyle = css('--pw'); g.globalAlpha = .28; path(); g.fill();
+  const cx = X(Math.min(S.zt, z.total));
+  g.save(); g.beginPath(); g.rect(0, 0, cx, h); g.clip(); g.globalAlpha = .85; path(); g.fill(); g.restore();
+  g.globalAlpha = 1; g.strokeStyle = css('--tg'); g.lineWidth = 2;
+  g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, h); g.stroke();
+}
+
+/* ---- Oturum ---- */
+let wake = null;
+async function lockScreen() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') { if (S.running) saveSession(false); return; }
+  if (S.running || MET.on) lockScreen();
+  if (MET.on && MET.ctx && MET.ctx.state !== 'running') MET.ctx.resume();
+});
+function goUI() {
+  $('bGo').textContent = S.running ? t('stop') : t('start');
+  $('bGo').className = (S.running ? 'stop' : 'primary') + ' big';
+}
+async function startSession() {
+  if (!S.cp) { msg(t('m_need_tr'), true); toEl('conn'); return; }
+  let noHr = false;
+  if (S.mode === 'auto' && !S.hr) { noHr = true; setMode('man'); }   // no heart-rate data: fall back to manual power mode
+  if (S.mode === 'zwo' && !S.z) { msg(t('m_need_zwo'), true); toEl('zpanel'); return; }
+  const resume = !!S.cont; S.cont = false;           // continue the same ride (after Resume / reconnect / recovery)
+  if (!resume) {
+    S.hrBase = null;
+    S.el = 0; S.hist = []; S.kj = 0; S.startTs = Date.now(); S.laps = []; S.lap = null; S.lapPend = null;
+    if (S.mode === 'zwo' && S.zt >= S.z.total) S.zt = 0;
+  }
+  S.zi = -1; S.lastZw = null;
+  await cpWrite([0x00]);          // request control
+  await cpWrite([0x07]);          // start/resume
+  let w0 = num('startP');
+  if (S.mode === 'man') w0 = num('manW');
+  if (resume && S.mode === 'auto' && S.target) w0 = S.target;      // keep the power the controller had reached
+  if (S.mode === 'zwo') { w0 = clamp(((zwoAt(S.zt) || {}).watts || 0) + S.zAdj, 0, 2000); S.lastZw = w0; }
+  if (S.mode === 'auto') {
+    const [lo, hi] = hrPowerBounds();
+    w0 = clamp(w0, lo, hi);
+    S.hrBase ??= w0;
+    S.hrLearnAfter = Date.now() + 30000;
+    if (hrLimitReached()) w0 = Math.min(w0, lo);
+  }
+  await setPower(w0);
+  S.running = true; S.lastCtl = Date.now(); S.lastTick = Date.now();
+  lockScreen();
+  if ($('metAuto').checked && !MET.on) metStart();
+  goUI();
+  msg(noHr ? t('m_start_nohr')
+    : resume ? t('m_start_zwo_r')
+    : S.mode === 'auto' ? t('m_start_auto')
+    : S.mode === 'zwo' ? t('m_start_zwo')
+    : t('m_start_man'));
+  loadStat(); loadText(); saveSession(false);
+}
+function stopSession(silent) {
+  if (S.running && S.cp && !silent) { cpWrite([0x08, 0x01]); }
+  const was = S.running;
+  S.running = false;
+  if (S.stand) endStand(false);
+  if ($('metAuto').checked && MET.on) metStop();
+  if (!MET.on) { try { wake && wake.release(); } catch (e) {} }
+  goUI();
+  if (was) saveSession(false);
+  if (!silent) {
+    msg(t('m_stopped'));
+    if (S.hist.length >= 30) showSummary('end');
+  }
+}
+$('bGo').onclick = () => {
+  if (!S.running && $('metAuto').checked) metEnsure();   // audio must be unlocked inside the tap (iOS)
+  S.running ? stopSession() : startSession();
+};
+
+$('mAuto').onclick = () => setMode('auto');
+$('mMan').onclick = () => setMode('man');
+$('mZwo').onclick = () => setMode('zwo');
+function setMode(m) {
+  if (S.mode === m) return;
+  S.mode = m;
+  $('mAuto').classList.toggle('act', m === 'auto');
+  $('mMan').classList.toggle('act', m === 'man');
+  $('mZwo').classList.toggle('act', m === 'zwo');
+  renderTarget(); updateZinfo();
+  if (m === 'zwo' && !S.z) { msg(t('m_need_zwo'), true); toEl('zpanel'); }
+  if (S.running && S.cp && !S.stand) {
+    if (m === 'man') { setPower(num('manW')); msg(t('m_mode_man')); }
+    else if (m === 'zwo') { if (S.z) { S.lastZw = null; S.zi = -1; zwoApply(); } }
+    else { resumeHrControl(); }
+  }
+}
+
+/* ---- Control loop (heart-rate mode) ---- */
+function avgHR(now = Date.now()) {
+  const recent = S.hrBuf.filter(([ts]) => now - ts <= 8000);
+  if (!recent.length) return null;
+  return recent.reduce((sum, [, hr]) => sum + hr, 0) / recent.length;
+}
+
+function hrTrend(now) {
+  const samples = S.hrBuf.filter(([ts]) => now - ts <= 24000);
+  if (samples.length < 4 || samples[samples.length - 1][0] - samples[0][0] < 12000) return 0;
+  let sumT = 0, sumH = 0, sumTT = 0, sumTH = 0;
+  for (const [ts, hr] of samples) {
+    const t = (ts - now) / 1000;
+    sumT += t; sumH += hr; sumTT += t * t; sumTH += t * hr;
+  }
+  const n = samples.length;
+  return clamp((n * sumTH - sumT * sumH) / (n * sumTT - sumT * sumT), -0.7, 0.7);
+}
+
+function hrPowerBounds() {
+  const lo = clamp(num('minP') || 0, 0, 999);
+  return [lo, clamp(num('maxP') || lo, lo, 999)];
+}
+
+function hrLimitReached(now = Date.now(), hr = avgHR(now)) {
+  return now - S.hrTs <= 10000 && Math.max(hr ?? 0, S.hr ?? 0) >= num('hrMax');
+}
+
+function resumeHrControl() {
+  const now = Date.now();
+  const [lo, hi] = hrPowerBounds();
+  S.hrBase = clamp(S.hrBase ?? (num('startP') || lo), lo, hi);
+  S.hrLearnAfter = now + 30000;
+  S.lastCtl = now;
+  if (hrLimitReached(now)) {
+    setPower(lo);
+    msg(t('m_hr_limit'), true);
+  } else {
+    setPower(S.hrBase);
+    msg(t('m_mode_auto'));
+  }
+}
+
+function control(now) {
+  const hr = avgHR(now);
+  if (hr == null || now - S.hrTs > 10000) { msg(t('m_no_hr_sig'), true); return; }
+  const target = num('tHR');
+  if (!Number.isFinite(target)) return;
+  const [lo, hi] = hrPowerBounds();
+  const slope = hrTrend(now);
+  const dead = clamp(num('dead') || 0, 0, 10);
+  const gain = clamp(num('kp') || 1, 0.1, 5);
+  const step = clamp(num('step') || 5, 1, 30);
+  const forecast = hr + clamp(25 * slope, -12, 12);
+  const error = target - hr;
+  const predictedError = target - forecast;
+  S.hrBase = clamp(S.hrBase ?? S.target, lo, hi);
+
+  // Let the previous workload take effect before learning a new steady power.
+  // Correct a persistent error gradually once heart rate has nearly flattened.
+  if (now >= S.hrLearnAfter && Math.abs(slope) < 0.1) {
+    const adjustment = Math.abs(error) <= dead
+      ? (S.target - S.hrBase) * 0.15
+      : clamp(0.2 * gain * error, -step / 2, step / 2);
+    S.hrBase = clamp(S.hrBase + adjustment, lo, hi);
+  }
+
+  const correction = Math.abs(predictedError) <= dead ? 0 : gain * predictedError;
+  const desired = clamp(S.hrBase + correction, lo, hi);
+  const next = Math.round(clamp(S.target + clamp(desired - S.target, -step, step), lo, hi));
+  if (next !== S.target) setPower(next);
+  msg(Math.abs(error) <= dead && Math.abs(predictedError) <= dead
+    ? t('m_on_target', { h: Math.round(hr) })
+    : t('m_ctl', { h: Math.round(hr), t: target, p: next }));
+}
+
+setInterval(() => {
+  const now = Date.now(), dt = (now - S.lastTick) / 1000; S.lastTick = now;
+  if (S.running) {
+    S.el += dt;
+    $('vTm').textContent = fmt(Math.floor(S.el));
+    S.kj += Math.max(0, S.pw || 0) * dt / 1000;
+    loadText();
+    if (S.mode === 'zwo' && S.z) { S.zt += dt; zwoApply(); }
+    S.hist.push({ t: S.el, hr: S.hr, pw: S.pw, tg: S.target, cad: S.cad, sp: S.sp, kc: kcal() });
+    if ((S.n5 = (S.n5 || 0) + 1) % 5 === 1) loadStat();
+    lapTick();
+    if (now - (S.saveAt || 0) > 10000) { S.saveAt = now; saveSession(false); }
+    if (S.mode === 'auto' && !S.stand && S.cp) {
+      if (hrLimitReached(now)) {
+        const [lo] = hrPowerBounds();
+        if (S.target > lo) setPower(lo);
+        S.lastCtl = now;
+        S.hrLearnAfter = now + 30000;
+        msg(t('m_hr_limit'), true);
+      } else if (S.el < num('warm') * 60) {
+        msg(t('m_warm', { s: Math.ceil(num('warm') * 60 - S.el) }));
+      } else if (now - S.lastCtl >= clamp(num('intv') || 5, 3, 60) * 1000) {
+        S.lastCtl = now; control(now);
+      }
+    }
+  }
+  if (S.mode === 'zwo') { renderTarget(); updateZinfo(); }
+  if (S.stand && S.stand.until && now >= S.stand.until) endStand(true);
+  drawWk(); draw(); metInfo(); standUI(); lapUI();
+}, 1000);
+
+/* ---- UI ---- */
+function render() {
+  $('vHr').textContent = S.hr ?? '--';
+  $('vPw').textContent = S.pw ?? '--';
+  $('vCad').textContent = S.cad != null ? Math.round(S.cad) : '--';
+}
+function draw() {
+  const c = $('cv'), dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  if (!w) return;
+  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const WIN = 20 * 60, d = S.hist;
+  const tEnd = d.length ? Math.max(d[d.length - 1].t, 60) : 60, t0 = Math.max(0, tEnd - WIN);
+  const pad = { l: 36, r: 40, t: 10, b: 14 };
+  const X = t => pad.l + (t - t0) / (tEnd - t0) * (w - pad.l - pad.r);
+  const hrMin = 60, hrMaxV = Math.max(180, num('hrMax') + 5);
+  const pMaxV = Math.max(300, num('maxP') * 1.15, ...d.map(p => p.tg || 0));
+  const YH = v => h - pad.b - (v - hrMin) / (hrMaxV - hrMin) * (h - pad.t - pad.b);
+  const YP = v => h - pad.b - v / pMaxV * (h - pad.t - pad.b);
+  g.font = '11px system-ui'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line'); g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const hv = hrMin + (hrMaxV - hrMin) * i / 4, y = YH(hv);
+    g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke();
+    g.textAlign = 'right'; g.fillText(Math.round(hv), pad.l - 6, y + 4);
+    g.textAlign = 'left'; g.fillText(Math.round(pMaxV * i / 4), w - pad.r + 6, h - pad.b - (h - pad.t - pad.b) * i / 4 + 4);
+  }
+  const line = (key, Y, color, dash) => {
+    g.beginPath(); g.strokeStyle = color; g.lineWidth = 2; g.setLineDash(dash || []);
+    let on = false;
+    d.forEach(p => {
+      if (p.t < t0 || p[key] == null) { on = false; return; }
+      const x = X(p.t), y = Y(p[key]);
+      on ? g.lineTo(x, y) : g.moveTo(x, y); on = true;
+    });
+    g.stroke(); g.setLineDash([]);
+  };
+  // target heart-rate line
+  g.strokeStyle = css('--hr'); g.globalAlpha = .35; g.setLineDash([5, 5]); g.beginPath();
+  g.moveTo(pad.l, YH(num('tHR'))); g.lineTo(w - pad.r, YH(num('tHR'))); g.stroke();
+  g.setLineDash([]); g.globalAlpha = 1;
+  line('hr', YH, css('--hr')); line('pw', YP, css('--pw')); line('tg', YP, css('--tg'), [6, 4]);
+}
+window.addEventListener('resize', () => { draw(); drawWk(); });
+
+/* ---- Saving files: iOS browsers (Bluefy, Safari) ignore programmatic blob downloads, so use the share sheet + a tappable link ---- */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let lastBlobUrl = null;
+function dlNote(node) {       // shown right next to the download buttons (the status line at the top can be out of sight)
+  document.querySelectorAll('.dlnote').forEach(el => {
+    el.textContent = '';
+    if (node) el.appendChild(typeof node === 'string' ? document.createTextNode(node) : node.cloneNode(true));
+  });
+}
+async function offerFile(name, mime, data) {
+  const blob = new Blob([data], { type: mime });
+  if (lastBlobUrl && URL.revokeObjectURL) URL.revokeObjectURL(lastBlobUrl);
+  const url = lastBlobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');                       // a real, visible link: tapping it is the most compatible way to save
+  link.href = url; link.download = name;
+  link.textContent = t('dl_tap', { name, kb: Math.max(1, Math.round(blob.size / 1024)) });
+  dlNote(link);
+  if (IS_IOS && typeof File === 'function' && navigator.share && navigator.canShare) {          // iOS: system share sheet (Save to Files, Strava, …)
+    try {
+      const file = new File([blob], name, { type: mime });
+      if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }  // closed by the user: done; any other error: fall back below
+  }
+  const a = document.createElement('a');                          // everywhere else: classic download (anchor must be in the DOM)
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => a.remove(), 1000);
+}
+function downloadCsv() {
+  if (!S.hist.length) { msg(t('m_no_data'), true); dlNote(t('m_no_data')); return; }
+  const L = allLaps();
+  const lapOf = tt => { for (const l of L) if (tt > l.t0 - 1e-9 && tt <= l.t1 + 1e-9) return l.n; return L.length ? L[L.length - 1].n : 1; };
+  const rows = ['seconds,heart_rate,power_w,target_power_w,cadence_rpm,speed_kmh,kcal,lap']
+    .concat(S.hist.map(p => [Math.round(p.t), p.hr ?? '', p.pw ?? '', p.tg ?? '', p.cad ?? '', p.sp ?? '', Math.round(p.kc ?? 0), lapOf(p.t)].join(',')));
+  offerFile('workout-' + new Date(S.startTs || Date.now()).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv', 'text/csv', rows.join('\n'));
+}
+$('bCsv').onclick = downloadCsv;
+
+/* ---- Laps: a new lap starts whenever the target changes ---- */
+const LAPC = { deb: 3 };                      // a change must hold this many seconds before it starts a lap
+function lapKey() {                           // what counts as "the target": heart rate, power, workout step, stand-up, metronome cadence
+  let v;
+  if (S.mode === 'auto') v = Math.round(num('tHR'));
+  else if (S.mode === 'man') v = Math.round(num('manW'));
+  else { const i = zwoAt(S.zt); v = (i ? i.i : 'x') + ':' + S.zAdj; }
+  return S.mode + '|' + v + '|' + (S.stand ? 'S' : '') + '|' + (MET.on ? metBpm() : 0);
+}
+function lapDesc() {
+  const d = { m: S.mode, st: !!S.stand, rpm: MET.on ? metBpm() : 0 };
+  if (S.mode === 'auto') d.hr = Math.round(num('tHR'));
+  else if (S.mode === 'man') d.w = Math.round(num('manW'));
+  else { const i = zwoAt(S.zt); if (i) { d.lk = i.seg.lk; d.lp = i.seg.lp; d.w = i.watts + S.zAdj; } }
+  if (S.stand) d.w = standW();
+  return d;
+}
+function descText(d) {
+  const a = [];
+  if (d.st) a.push(t('lap_stand'));
+  if (d.m === 'auto' && !d.st) a.push(d.hr + ' bpm');
+  else if (d.lk && !d.st) a.push(t(d.lk, d.lp) + ' · ' + d.w + ' W');
+  else if (d.w != null) a.push(d.w + ' W');
+  if (d.rpm) a.push(d.rpm + ' rpm');
+  return a.join(' · ');
+}
+function startLap(t0) {
+  if (S.lap) S.laps.push({ n: S.lap.n, t0: S.lap.t0, t1: t0, desc: S.lap.desc });
+  S.lap = { n: (S.lap ? S.lap.n : 0) + 1, t0, key: lapKey(), desc: lapDesc() };
+  S.lapPend = null;
+}
+function lapTick() {
+  if (!S.lap) { startLap(0); return; }
+  const k = lapKey();
+  if (k === S.lap.key) { S.lapPend = null; return; }                       // back to the same target: cancel
+  if (!S.lapPend || S.lapPend.key !== k) { S.lapPend = { key: k, since: S.el }; return; }
+  if (S.el - S.lapPend.since >= LAPC.deb) startLap(S.lapPend.since);      // the lap began when the change was made
+}
+function allLaps() {
+  const out = S.laps.slice();
+  if (S.lap) out.push({ n: S.lap.n, t0: S.lap.t0, t1: Math.max(S.lap.t0, S.hist.length ? S.hist[S.hist.length - 1].t : S.lap.t0), desc: S.lap.desc });
+  return out;
+}
+function lapStats(l) {
+  let sP = 0, nP = 0, maxP = 0, sH = 0, nH = 0, maxH = 0, sC = 0, nC = 0, maxC = 0, dist = 0, prev = 0;
+  for (const p of S.hist) {
+    const dt = Math.min(5, Math.max(0, p.t - prev)); prev = p.t;
+    if (p.t <= l.t0 + 1e-9 || p.t > l.t1 + 1e-9) continue;
+    if (p.pw != null) { const w = Math.max(0, p.pw); sP += w; nP++; maxP = Math.max(maxP, w); }
+    if (p.hr) { sH += p.hr; nH++; maxH = Math.max(maxH, p.hr); }
+    if (p.cad) { sC += p.cad; nC++; maxC = Math.max(maxC, p.cad); }
+    if (p.sp != null) dist += p.sp / 3.6 * dt;
+  }
+  return { avgP: nP ? sP / nP : 0, maxP, nP, avgH: nH ? sH / nH : 0, maxH, nH, avgC: nC ? sC / nC : 0, maxC, nC, dist };
+}
+function lapUI() {
+  const L = S.lap;
+  if (!L) { $('lapN').textContent = t('lap'); $('lapT').textContent = '--:--'; $('lapD').textContent = ''; return; }
+  const endT = S.running ? S.el : (S.hist.length ? S.hist[S.hist.length - 1].t : L.t0);
+  let sp = 0, np = 0, sh = 0, nh = 0;
+  for (let i = S.hist.length - 1; i >= 0 && S.hist[i].t > L.t0; i--) {      // running averages of this lap
+    const p = S.hist[i]; if (p.pw != null) { sp += p.pw; np++; } if (p.hr) { sh += p.hr; nh++; }
+  }
+  $('lapN').textContent = t('lap_n', { n: L.n });
+  $('lapT').textContent = fmtHMS(Math.max(0, endT - L.t0));
+  $('lapD').textContent = descText(L.desc) + (np ? ' · ' + t('lap_avg') + ' ' + Math.round(sp / np) + ' W' : '') + (nh ? ' · ' + Math.round(sh / nh) + ' bpm' : '');
+}
+function lapsHtml() {
+  const L = allLaps().filter(l => l.t1 - l.t0 >= 1);
+  if (L.length < 2) return '';
+  return L.map(l => {
+    const s = lapStats(l);
+    const avg = [s.nP ? Math.round(s.avgP) + ' W' : '', s.nH ? Math.round(s.avgH) + ' bpm' : '', s.nC ? Math.round(s.avgC) + ' rpm' : ''].filter(Boolean).join(' · ');
+    return '<div class="lrow"><div class="lh"><span>' + t('lap_n', { n: l.n }) + '</span><span>' + fmtHMS(l.t1 - l.t0) + '</span></div>' +
+      '<div class="ld">' + descText(l.desc) + '</div><div class="ls">' + (avg ? t('lap_avg') + ' ' + avg : '') + '</div></div>';
+  }).join('');
+}
+$('bLap').onclick = () => { if (S.running) { startLap(S.el); lapUI(); } };
+
+/* ---- FIT export (for Garmin Connect, Strava, etc.) ---- */
+const FIT_EPOCH = 631065600;   // 1989-12-31 00:00 UTC, unix saniyesi
+const FIT_CRC = [0x0000,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];
+function fitCrc(bytes) {
+  let crc = 0;
+  for (const b of bytes) {
+    let t = FIT_CRC[crc & 0xF]; crc = (crc >> 4) & 0x0FFF; crc = crc ^ t ^ FIT_CRC[b & 0xF];
+    t = FIT_CRC[crc & 0xF]; crc = (crc >> 4) & 0x0FFF; crc = crc ^ t ^ FIT_CRC[(b >> 4) & 0xF];
+  }
+  return crc;
+}
+function buildFit() {
+  const d = S.hist; if (!d.length) return null;
+  const out = [];
+  const w = (size, v) => { v = Math.max(0, Math.round(v)); for (let i = 0; i < size; i++) out.push(Math.floor(v / Math.pow(256, i)) & 0xFF); };
+  const def = (loc, gm, f) => { out.push(0x40 | loc, 0, 0); w(2, gm); out.push(f.length); f.forEach(x => out.push(x[0], x[1], x[2])); };
+  const dat = (loc, f, v) => { out.push(loc); f.forEach((x, i) => w(x[1], v[i])); };
+
+  const start = Math.floor(S.startTs / 1000) - FIT_EPOCH;
+  const tsOf = t => start + Math.round(t);
+  const dur = d[d.length - 1].t, durMs = dur * 1000;
+
+  // records + statistics
+  const recs = []; let dist = 0, prevT = 0, lastTs = -1, maxSp = 0;
+  let sHr = 0, nHr = 0, mHr = 0, sP = 0, nP = 0, mP = 0, sC = 0, nC = 0, mC = 0;
+  for (const p of d) {
+    const ts = tsOf(p.t); if (ts === lastTs) continue; lastTs = ts;
+    const dt = Math.max(0, p.t - prevT); prevT = p.t;
+    const ms = p.sp != null ? p.sp / 3.6 : 0;
+    dist += ms * dt; maxSp = Math.max(maxSp, ms);
+    if (p.hr) { sHr += p.hr; nHr++; mHr = Math.max(mHr, p.hr); }
+    if (p.pw != null) { sP += Math.max(0, p.pw); nP++; mP = Math.max(mP, p.pw); }
+    if (p.cad) { sC += p.cad; nC++; mC = Math.max(mC, p.cad); }
+    recs.push([ts,
+      p.hr ? Math.min(254, p.hr) : 255,
+      p.cad != null ? Math.min(254, Math.round(p.cad)) : 255,
+      dist * 100,
+      p.sp != null ? Math.min(65534, ms * 1000) : 65535,
+      p.pw != null ? Math.min(65534, Math.max(0, p.pw)) : 65535]);
+  }
+  const endTs = lastTs, kc = Math.round(d[d.length - 1].kc || 0);
+  const avgHr = nHr ? sHr / nHr : 255, avgC = nC ? sC / nC : 255, avgP = nP ? sP / nP : 65535;
+  const avgSp = dur > 0 ? dist / dur * 1000 : 0;
+
+  const F0 = [[0,1,0x00],[1,2,0x84],[2,2,0x84],[3,4,0x8C],[4,4,0x86]];                  // file_id
+  def(0, 0, F0); dat(0, F0, [4, 255, 0, 1, start]);
+  const FE = [[253,4,0x86],[0,1,0x00],[1,1,0x00]];                                      // event (timer)
+  def(1, 21, FE); dat(1, FE, [start, 0, 0]);
+  const FR = [[253,4,0x86],[3,1,0x02],[4,1,0x02],[5,4,0x86],[6,2,0x84],[7,2,0x84]];     // record
+  def(2, 20, FR); recs.forEach(r => dat(2, FR, r));
+  dat(1, FE, [endTs, 0, 4]);
+  let laps = allLaps().filter(l => l.t1 - l.t0 >= 1);
+  if (!laps.length) laps = [{ n: 1, t0: 0, t1: dur }];
+  const FL = [[253,4,0x86],[2,4,0x86],[7,4,0x86],[8,4,0x86],[9,4,0x86],[15,1,0x02],[16,1,0x02],[17,1,0x02],[18,1,0x02],
+              [19,2,0x84],[20,2,0x84],[0,1,0x00],[1,1,0x00],[25,1,0x00],[39,1,0x00]];       // lap
+  def(3, 19, FL);
+  laps.forEach(l => {
+    const ls = lapStats(l), lms = (l.t1 - l.t0) * 1000;
+    dat(3, FL, [tsOf(l.t1), tsOf(l.t0), lms, lms, ls.dist * 100,
+                ls.nH ? Math.min(254, ls.avgH) : 255, ls.nH ? Math.min(254, ls.maxH) : 255,
+                ls.nC ? Math.min(254, ls.avgC) : 255, ls.nC ? Math.min(254, ls.maxC) : 255,
+                ls.nP ? Math.min(65534, ls.avgP) : 65535, ls.nP ? Math.min(65534, ls.maxP) : 65535, 9, 1, 2, 6]);
+  });
+  const FS = [[253,4,0x86],[2,4,0x86],[7,4,0x86],[8,4,0x86],[9,4,0x86],[11,2,0x84],[14,2,0x84],[15,2,0x84],
+              [16,1,0x02],[17,1,0x02],[18,1,0x02],[19,1,0x02],[20,2,0x84],[21,2,0x84],
+              [5,1,0x00],[6,1,0x00],[25,2,0x84],[26,2,0x84],[0,1,0x00],[1,1,0x00]];     // session
+  def(4, 18, FS);
+  dat(4, FS, [endTs, start, durMs, durMs, dist * 100, kc, avgSp, maxSp * 1000,
+              nHr ? avgHr : 255, nHr ? mHr : 255, nC ? avgC : 255, nC ? mC : 255,
+              nP ? avgP : 65535, nP ? mP : 65535, 2, 6, 0, laps.length, 8, 1]);
+  const FA = [[253,4,0x86],[0,4,0x86],[1,2,0x84],[2,1,0x00],[3,1,0x00],[4,1,0x00],[5,4,0x86]]; // activity
+  def(5, 34, FA);
+  dat(5, FA, [endTs, durMs, 1, 0, 26, 1, endTs - new Date().getTimezoneOffset() * 60]);
+
+  const hdr = [14, 0x20, 2132 & 0xFF, 2132 >> 8];
+  for (let i = 0; i < 4; i++) hdr.push(Math.floor(out.length / Math.pow(256, i)) & 0xFF);
+  hdr.push(0x2E, 0x46, 0x49, 0x54);                                                      // ".FIT"
+  const hc = fitCrc(hdr); hdr.push(hc & 0xFF, hc >> 8);
+  const all = hdr.concat(out); const fc = fitCrc(all); all.push(fc & 0xFF, fc >> 8);
+  return new Uint8Array(all);
+}
+function downloadFit() {
+  if (S.hist.length < 10 || !S.startTs) { msg(t('m_no_fit'), true); dlNote(t('m_no_fit')); return; }
+  offerFile('workout-' + new Date(S.startTs).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.fit', 'application/octet-stream', buildFit());
+}
+$('bFit').onclick = downloadFit;
+
+const NO_BT = !navigator.bluetooth;
+try {   // remember the last loaded workout
+  const sv = JSON.parse(localStorage.getItem('pulseergZwo') || 'null');
+  if (sv && sv.txt) loadZwo(sv.txt, sv.fname, false);
+} catch (e) {}
+/* ---- Metronome (target cadence) ---- */
+const MET = { ctx: null, gain: null, on: false, next: 0, n: 0, timer: null };
+const metBase = () => clamp(Math.round(num('metBpm')) || 90, 30, 150);   // saved metronome target
+const metBpm = () => S.stand ? S.stand.rpm : metBase();                  // temporary target while standing
+function metVol() { if (MET.gain) MET.gain.gain.value = Math.pow(clamp(num('metVol') || 0, 0, 100) / 100, 2); }
+function metEnsure() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // let audio play in iOS silent mode too
+  if (!MET.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;                    // no Web Audio: metronome unavailable, everything else still works
+    MET.ctx = new AC(); MET.gain = MET.ctx.createGain(); MET.gain.connect(MET.ctx.destination);
+  }
+  if (MET.ctx.state === 'suspended') MET.ctx.resume();
+  metVol();
+  return true;
+}
+function metClick(t, hi) {
+  const o = MET.ctx.createOscillator(), g = MET.ctx.createGain();
+  o.type = 'sine'; o.frequency.value = hi ? 1000 : 700;
+  g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  o.connect(g); g.connect(MET.gain); o.start(t); o.stop(t + 0.09);
+  setTimeout(() => {
+    $('mDot').classList.add('on');
+    setTimeout(() => $('mDot').classList.remove('on'), 90);
+  }, Math.max(0, (t - MET.ctx.currentTime) * 1000));
+}
+function metSched() {
+  const mul = parseInt($('metMul').value) || 1, ivl = 60 / (metBpm() * mul);
+  while (MET.next < MET.ctx.currentTime + 0.15) {
+    metClick(MET.next, mul === 1 || MET.n % 2 === 0); MET.n++;
+    MET.next += ivl;
+  }
+}
+function metUI() {
+  $('bMet').textContent = MET.on ? t('met_stop') : t('met_start');
+  $('bMet').className = MET.on ? 'stop' : 'primary';
+  metInfo();
+}
+function metStart() {
+  if (!metEnsure()) return;
+  MET.on = true; MET.n = 0; MET.next = MET.ctx.currentTime + 0.1;
+  metSched(); MET.timer = setInterval(metSched, 25);
+  if (!S.running) lockScreen();
+  metUI();
+}
+function metStop() {
+  MET.on = false; clearInterval(MET.timer);
+  if (!S.running) { try { wake && wake.release(); } catch (e) {} }
+  metUI();
+}
+function metInfo() {
+  const bpm = metBpm();
+  $('mSum').textContent = bpm + ' rpm' + (MET.on ? t('met_on') : '');
+  const el = $('mCad');
+  if (S.cad == null) { el.textContent = t('met_cad_none'); el.style.color = ''; return; }
+  const diff = Math.round(S.cad) - bpm;
+  el.textContent = t('met_cad', { c: Math.round(S.cad), d: (diff > 0 ? '+' : '') + diff });
+  el.style.color = Math.abs(diff) <= 3 ? 'var(--ok)' : 'var(--tg)';
+}
+function metSet(v) { $('metBpm').value = clamp(v, 30, 150); save(); metInfo(); }
+$('bMet').onclick = () => MET.on ? metStop() : metStart();
+$('mM1').onclick = () => metSet(metBase() - 1);
+$('mP1').onclick = () => metSet(metBase() + 1);
+$('mM5').onclick = () => metSet(metBase() - 5);
+$('mP5').onclick = () => metSet(metBase() + 5);
+$('metBpm').addEventListener('change', () => metSet(metBase()));
+$('metVol').addEventListener('input', metVol);
+metInfo();
+
+/* ---- Stand-up break: one button for fixed power + low cadence, then back to previous settings ---- */
+const standW = () => clamp(Math.round(num('standW')) || 0, 0, 999);
+const standRpm = () => clamp(Math.round(num('standRpm')) || 60, 30, 150);
+function standUI() {
+  const b = $('bStand');
+  if (S.stand) {
+    const left = S.stand.until ? ' · ' + fmt(Math.max(0, Math.ceil((S.stand.until - Date.now()) / 1000))) : '';
+    b.textContent = t('stand_back') + left; b.className = 'standOn';
+  } else {
+    b.textContent = t('stand_btn', { w: standW(), r: standRpm() }); b.className = '';
+  }
+}
+function startStand() {
+  if (!S.running || !S.cp) { msg(t('m_stand_need'), true); return; }
+  const dur = Math.max(0, num('standDur') || 0);
+  S.stand = { prev: S.target, metOn: MET.on, rpm: standRpm(), until: dur ? Date.now() + dur * 1000 : 0 };
+  setPower(standW());
+  metEnsure();
+  if (!MET.on) metStart(); else metUI();
+  standUI();
+  msg(t('m_stand_on', { w: standW(), r: S.stand.rpm }));
+}
+function endStand(applyPower) {
+  const st = S.stand; if (!st) return;
+  S.stand = null;
+  if (!st.metOn && MET.on) metStop(); else metUI();
+  if (applyPower && S.running && S.cp) {
+    if (S.mode === 'man') setPower(num('manW'));
+    else if (S.mode === 'zwo' && S.z) { S.lastZw = null; S.zi = -1; zwoApply(); }
+    else if (S.mode === 'auto') { resumeHrControl(); }
+    else { setPower(st.prev); }
+    if (S.mode !== 'auto') msg(t('m_stand_off'));
+  }
+  standUI();
+}
+$('bStand').onclick = () => S.stand ? endStand(true) : startStand();
+['standW', 'standRpm'].forEach(i => $(i).addEventListener('change', standUI));
+standUI();
+
+/* ---- Training load: normalized power, TSS, zones ---- */
+const PZ = { b: [.55, .75, .9, 1.05, 1.2, 1.5], c: ['#7f93a3', '#6cc8ff', '#6fe0a8', '#ffd36a', '#ffa45c', '#ff7f8f', '#c58bff'] };  // % of FTP (Coggan)
+const HZ = { b: [.6, .7, .8, .9], c: ['#7f93a3', '#6cc8ff', '#6fe0a8', '#ffd36a', '#ff7f8f'] };                                      // % of max heart rate
+function calcStats(h) {
+  const ftp = num('ftp') || 200, maxHr = num('maxHr') || 185;
+  const n = h.length; if (!n) return null;
+  const dur = h[n - 1].t;
+  let sumP = 0, nP = 0, maxP = 0, sumH = 0, nH = 0, maxH = 0, sumC = 0, nC = 0, dist = 0, prevT = 0;
+  const win = []; let wsum = 0, np4 = 0, npn = 0;
+  const pz = [0, 0, 0, 0, 0, 0, 0], hz = [0, 0, 0, 0, 0];
+  for (const p of h) {
+    const dt = Math.min(5, Math.max(0, p.t - prevT)); prevT = p.t;
+    const pw = p.pw != null ? Math.max(0, p.pw) : 0;
+    sumP += pw; nP++; maxP = Math.max(maxP, pw);
+    win.push(pw); wsum += pw; if (win.length > 30) wsum -= win.shift();     // 30-second rolling average
+    if (win.length === 30) { const a = wsum / 30; np4 += a * a * a * a; npn++; }
+    if (p.pw != null) { let z = PZ.b.findIndex(b => pw / ftp < b); if (z < 0) z = 6; pz[z] += dt; }
+    if (p.hr) { sumH += p.hr; nH++; maxH = Math.max(maxH, p.hr); let z = HZ.b.findIndex(b => p.hr / maxHr < b); if (z < 0) z = 4; hz[z] += dt; }
+    if (p.cad) { sumC += p.cad; nC++; }
+    if (p.sp != null) dist += p.sp / 3.6 * dt;
+  }
+  const avgP = nP ? sumP / nP : 0;
+  const np = npn ? Math.pow(np4 / npn, 0.25) : avgP;                          // first 30 s: falls back to average power
+  const ifv = ftp ? np / ftp : 0;
+  const tss = ftp ? dur * np * ifv / (ftp * 3600) * 100 : 0;
+  return { dur, avgP, maxP, np, ifv, tss, avgH: nH ? sumH / nH : 0, maxH, avgC: nC ? sumC / nC : 0, dist, pz, hz, kcal: kcal(), ftp, maxHr };
+}
+function loadStat() { const st = S.hist.length ? calcStats(S.hist) : null; S.tss = st ? st.tss : 0; }
+function loadText() { $('vKc').textContent = Math.round(kcal()) + ' kcal · TSS ' + Math.round(S.tss || 0); }
+
+/* ---- Summary screen ---- */
+function fmtHMS(sec) {
+  sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0') : m + ':' + String(x).padStart(2, '0');
+}
+function zoneHtml(secs, Z, base, unit, prefix) {
+  const total = secs.reduce((a, b) => a + b, 0);
+  return secs.map((v, i) => {
+    const lo = i ? Math.round(Z.b[i - 1] * base) : null, hi = i < Z.b.length ? Math.round(Z.b[i] * base) : null;
+    const rng = lo == null ? '&lt; ' + hi : hi == null ? '&gt; ' + lo : lo + '–' + hi;
+    const pct = total ? v / total * 100 : 0;
+    return '<div class="zrow"><div class="zhead"><span><b>Z' + (i + 1) + '</b> ' + t(prefix + (i + 1)) + '<small>' + rng + ' ' + unit +
+      '</small></span><span>' + fmt(v) + ' · ' + Math.round(pct) + '%</span></div><div class="zbar"><i style="width:' + pct.toFixed(1) +
+      '%;background:' + Z.c[i] + '"></i></div></div>';
+  }).join('');
+}
+function renderSummary() {
+  const st = calcStats(S.hist); if (!st) return;
+  const rec = S.sumMode === 'recover';
+  $('sumTitle').textContent = t(rec ? 'sum_title_rec' : 'sum_title');
+  const tile = (k, v, hi) => '<div class="tile' + (hi ? ' hi' : '') + '"><small>' + t(k) + '</small><b>' + v + '</b></div>';
+  $('sumTiles').innerHTML =
+    tile('sum_dur', fmtHMS(st.dur)) + tile('sum_kcal', Math.round(st.kcal), true) + tile('sum_tss', Math.round(st.tss), true) +
+    tile('sum_np', Math.round(st.np) + ' W') + tile('sum_if', st.ifv.toFixed(2)) + tile('sum_avgp', Math.round(st.avgP) + ' W') +
+    tile('sum_avgh', st.avgH ? Math.round(st.avgH) + ' bpm' : '--') + tile('sum_maxh', st.maxH ? st.maxH + ' bpm' : '--') +
+    tile('sum_cad', st.avgC ? Math.round(st.avgC) + ' rpm' : '--') + tile('sum_dist', (st.dist / 1000).toFixed(1) + ' km');
+  const lh = lapsHtml(); $('sumLapT').hidden = $('sumLaps').hidden = !lh; $('sumLaps').innerHTML = lh;
+  const hasP = st.pz.some(v => v > 0), hasH = st.hz.some(v => v > 0);
+  $('sumPzT').hidden = $('sumPz').hidden = !hasP; $('sumHzT').hidden = $('sumHz').hidden = !hasH;
+  $('sumPzT').textContent = t('sum_pz', { f: st.ftp }); $('sumHzT').textContent = t('sum_hz', { h: st.maxHr });
+  $('sumPz').innerHTML = zoneHtml(st.pz, PZ, st.ftp, 'W', 'zp');
+  $('sumHz').innerHTML = zoneHtml(st.hz, HZ, st.maxHr, 'bpm', 'zh');
+  $('bSumDone').textContent = t(rec ? 'sum_discard' : 'sum_done');
+}
+function showSummary(mode) { S.sumMode = mode; $('sumModal').hidden = false; renderSummary(); }
+$('bSumFit').onclick = downloadFit;
+$('bSumCsv').onclick = downloadCsv;
+$('bSumResume').onclick = () => {
+  $('sumModal').hidden = true; S.cont = true;
+  if (S.cp) startSession(); else { msg(t('m_resume_connect')); toEl('conn'); }
+};
+$('bSumDone').onclick = () => {
+  $('sumModal').hidden = true;
+  if (S.sumMode === 'recover') {                       // discard the recovered ride
+    try { localStorage.removeItem(SESS_KEY); } catch (e) {}
+    S.hist = []; S.el = 0; S.kj = 0; S.tss = 0; S.startTs = null; S.cont = false; S.laps = []; S.lap = null; S.lapPend = null;
+    $('vTm').textContent = '0:00'; loadText(); lapUI();
+  } else {                                             // finished: keep the ride for export, reset the workout position
+    saveSession(true);
+  }
+  S.zt = 0; S.zAdj = 0; S.zi = -1; S.lastZw = null;
+  renderTarget(); updateZinfo(); drawWk();
+};
+
+/* ---- Autosave & recovery ---- */
+const SESS_KEY = 'pulseerg-session';
+function saveSession(ended) {
+  try {
+    if (!S.hist.length) { localStorage.removeItem(SESS_KEY); return; }
+    localStorage.setItem(SESS_KEY, JSON.stringify({
+      v: 1, ended: !!ended, startTs: S.startTs, el: S.el, kj: S.kj, mode: S.mode, hrBase: S.hrBase, zt: S.zt, zAdj: S.zAdj, laps: S.laps, lap: S.lap,
+      rows: S.hist.map(p => [+p.t.toFixed(1), p.hr, p.pw, p.tg, p.cad == null ? null : Math.round(p.cad),
+                             p.sp == null ? null : +p.sp.toFixed(1), +(p.kc || 0).toFixed(1)])
+    }));
+  } catch (e) { /* storage full or unavailable – autosave is best-effort */ }
+}
+function restoreSession() {
+  let o; try { o = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return; }
+  if (!o || o.v !== 1 || !Array.isArray(o.rows) || o.rows.length < 30) return;
+  S.hist = o.rows.map(r => ({ t: r[0], hr: r[1], pw: r[2], tg: r[3], cad: r[4], sp: r[5], kc: r[6] }));
+  S.startTs = o.startTs; S.el = o.el; S.kj = o.kj; S.target = S.hist[S.hist.length - 1].tg || 0;
+  S.hrBase = Number.isFinite(o.hrBase) ? o.hrBase : null;
+  S.laps = o.laps || []; S.lap = o.lap || null; S.lapPend = null;
+  if (o.mode === 'zwo' && S.z) { setMode('zwo'); S.zt = o.zt || 0; S.zAdj = o.zAdj || 0; }
+  else if (o.mode === 'auto' || o.mode === 'man') setMode(o.mode);
+  $('vTm').textContent = fmt(Math.floor(S.el));
+  loadStat(); loadText(); lapUI(); renderTarget(); updateZinfo(); drawWk();
+  if (!o.ended) showSummary('recover');                // unfinished ride: offer Resume / Download / Discard
+}
+window.addEventListener('pagehide', () => { if (S.running) saveSession(false); });
+
+/* collapsible sections: remember state, redraw charts when opened */
+const FOLDS = ['zdet', 'mdet', 'gdet', 'sdet'];
+try {
+  const o = JSON.parse(localStorage.getItem('pulseergOpen') || '{}');
+  FOLDS.forEach(k => { if (o[k]) $(k).open = true; });
+} catch (e) {}
+FOLDS.forEach(k => $(k).addEventListener('toggle', () => {
+  try { localStorage.setItem('pulseergOpen', JSON.stringify(Object.fromEntries(FOLDS.map(x => [x, $(x).open])))); } catch (e) {}
+  draw(); drawWk();
+}));
+$('lang').value = LANG;
+$('lang').addEventListener('change', () => { LANG = $('lang').value === 'tr' ? 'tr' : 'en'; save(); applyLang(); });
+applyLang();
+draw();
+restoreSession();
+</script>
+</body>
+</html>
