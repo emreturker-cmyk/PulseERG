@@ -120,6 +120,9 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 .lapbar .l1 b{font-size:1.6rem;font-variant-numeric:tabular-nums}
 .lapbar .l2{color:var(--mute);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
 .lapbar button{padding:8px 12px;flex:none}
+.dlnote{font-size:.9rem;margin-top:10px;word-break:break-all}
+.dlnote:empty{display:none}
+.dlnote a{color:var(--pw)}
 .lrow{padding:8px 0;border-top:1px solid var(--line)}
 .lrow .lh{display:flex;justify-content:space-between;font-weight:600}
 .lrow .ld{font-size:.88rem}
@@ -173,7 +176,6 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 <div class="panel" id="zpanel">
   <div class="crow"><button id="bZwo" data-i="z_load">Load ZWO file</button><span class="conn" id="zName">no file selected</span></div>
   <input type="file" id="zFile" hidden>
-  <label style="max-width:170px">FTP (W)<input type="number" id="ftp" value="200" min="50" max="600"></label>
   <canvas id="wk"></canvas>
   <div class="zinfo" id="zInfo">No workout loaded yet.</div>
   <div class="row"><button id="bPrev" data-i="z_prev">Previous step</button><button id="bSkip" data-i="z_next">Next step</button></div>
@@ -208,6 +210,7 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 <canvas id="cv"></canvas>
 <div class="legend"><i style="background:var(--hr)"></i><span data-i="lg_hr">heart rate</span><i style="background:var(--pw)"></i><span data-i="lg_pw">power</span><i style="background:var(--tg)"></i><span data-i="lg_tg">target power</span></div>
 <div class="row"><button id="bFit" class="primary" data-i="b_fit">Download FIT</button><button id="bCsv" data-i="b_csv">Download CSV</button></div>
+<div class="dlnote"></div>
 </details>
 
 <details class="fold" id="sdet">
@@ -217,6 +220,7 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
     <label><span data-i="l_lang">Language</span><select id="lang"><option value="en">English</option><option value="tr">Türkçe</option></select></label>
     <label><span data-i="l_hrMax">Safety heart-rate limit (bpm)</span><input type="number" id="hrMax" value="170" min="80" max="220"></label>
     <label><span data-i="l_maxHr">Max heart rate (bpm, for zones)</span><input type="number" id="maxHr" value="185" min="120" max="230"></label>
+    <label><span data-i="l_ftp">FTP (W, for workouts, TSS and zones)</span><input type="number" id="ftp" value="200" min="50" max="600"></label>
     <label><span data-i="l_startP">Start power (W)</span><input type="number" id="startP" value="100" min="0" max="999"></label>
     <label><span data-i="l_minP">Min power (W)</span><input type="number" id="minP" value="60" min="0" max="999"></label>
     <label><span data-i="l_maxP">Max power (W)</span><input type="number" id="maxP" value="250" min="0" max="999"></label>
@@ -252,6 +256,7 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
       <button id="bSumFit" class="primary" data-i="b_fit">Download FIT</button>
       <button id="bSumCsv" data-i="b_csv">Download CSV</button>
     </div>
+    <div class="dlnote"></div>
     <div class="row sumbtn">
       <button id="bSumResume" data-i="sum_resume">Resume workout</button>
       <button id="bSumDone">Done</button>
@@ -310,7 +315,7 @@ const I18N = {
     err_xml:'invalid XML', err_nowo:'<workout> not found', err_nosteps:'no steps found',
     seg_warm:'Warm-up', seg_cool:'Cool-down', seg_ramp:'Ramp', seg_steady:'Steady power',
     seg_int:'Interval {i}/{r}', seg_rest:'Rest {i}/{r}', seg_free:'Free ride', seg_max:'Max effort',
-    m_stop_first:'Stop the workout first.', m_zwo_loaded:'Workout loaded: {n}. Check your FTP.',
+    m_stop_first:'Stop the workout first.', m_zwo_loaded:'Workout loaded: {n}. Check your FTP in Settings.',
     m_zwo_fail:'Could not read ZWO: {e}', m_done:'Workout complete.',
     m_step:'Step: {l} – {w} W', m_hr_limit:'Heart rate at the safety limit – power reduced to minimum.',
     m_need_tr:'Connect your trainer below first.', m_need_zwo:'Load a ZWO file first (Workout section).',
@@ -325,7 +330,7 @@ const I18N = {
     m_no_bt:'This browser does not support Web Bluetooth. Use desktop Chrome/Edge, Android Chrome, or Bluefy on iOS.',
     m_stand_need:'Start a workout first to use stand-up mode.',
     m_stand_on:'Standing: {w} W · {r} rpm. Press “Back to seat” when done.', m_stand_off:'Back to previous settings.',
-    l_maxHr:'Max heart rate (bpm, for zones)', c_retry:'reconnecting…',
+    l_maxHr:'Max heart rate (bpm, for zones)', l_ftp:'FTP (W, for workouts, TSS and zones)', c_retry:'reconnecting…',
     m_resume_connect:'Workout restored. Connect your trainer to continue.',
     m_resumed:'Reconnected – workout resumed.',
     m_reconnect_fail:'Could not reconnect. Tap “Connect trainer” to continue the workout.',
@@ -336,7 +341,8 @@ const I18N = {
     sum_resume:'Resume workout', sum_done:'Done', sum_discard:'Discard',
     zp1:'Recovery', zp2:'Endurance', zp3:'Tempo', zp4:'Threshold', zp5:'VO2max', zp6:'Anaerobic', zp7:'Neuromuscular',
     zh1:'Very light', zh2:'Light', zh3:'Moderate', zh4:'Hard', zh5:'Maximum',
-    lap:'Lap', lap_n:'Lap {n}', lap_avg:'avg', b_lap:'New lap', lap_stand:'Stand-up', sum_laps:'Laps'
+    lap:'Lap', lap_n:'Lap {n}', lap_avg:'avg', b_lap:'New lap', lap_stand:'Stand-up', sum_laps:'Laps',
+    dl_tap:'If nothing happens, tap here to save: {name} ({kb} KB)'
   },
   tr: {
     time:'Süre', hr:'Nabız', power:'Ölçülen güç', cadence:'Kadans', w_target:'W · hedef {w}',
@@ -369,7 +375,7 @@ const I18N = {
     err_xml:'geçersiz XML', err_nowo:'<workout> bulunamadı', err_nosteps:'adım bulunamadı',
     seg_warm:'Isınma', seg_cool:'Soğuma', seg_ramp:'Rampa', seg_steady:'Sabit güç',
     seg_int:'Interval {i}/{r}', seg_rest:'Dinlenme {i}/{r}', seg_free:'Serbest sürüş', seg_max:'Maksimum çaba',
-    m_stop_first:'Önce antrenmanı durdur.', m_zwo_loaded:'Antrenman yüklendi: {n}. FTP değerini kontrol et.',
+    m_stop_first:'Önce antrenmanı durdur.', m_zwo_loaded:'Antrenman yüklendi: {n}. FTP değerini Ayarlar’dan kontrol et.',
     m_zwo_fail:'ZWO okunamadı: {e}', m_done:'Antrenman tamamlandı.',
     m_step:'Adım: {l} – {w} W', m_hr_limit:'Nabız güvenlik sınırında – güç minimuma indirildi.',
     m_need_tr:'Önce aşağıdan trainer’ı bağla.', m_need_zwo:'Önce ZWO dosyası yükle (Antrenman bölümü).',
@@ -384,7 +390,7 @@ const I18N = {
     m_no_bt:'Bu tarayıcı Web Bluetooth desteklemiyor. Masaüstü Chrome/Edge, Android Chrome veya iOS’ta Bluefy kullan.',
     m_stand_need:'Ayağa kalkma için önce antrenmanı başlat.',
     m_stand_on:'Ayağa kalkma: {w} W · {r} rpm. Bitince “Oturmaya dön”e bas.', m_stand_off:'Önceki ayarlara dönüldü.',
-    l_maxHr:'Maks. nabız (bpm, bölgeler için)', c_retry:'yeniden bağlanıyor…',
+    l_maxHr:'Maks. nabız (bpm, bölgeler için)', l_ftp:'FTP (W, antrenman, TSS ve bölgeler için)', c_retry:'yeniden bağlanıyor…',
     m_resume_connect:'Antrenman geri yüklendi. Devam etmek için trainer’ı bağla.',
     m_resumed:'Yeniden bağlandı – antrenman devam ediyor.',
     m_reconnect_fail:'Yeniden bağlanılamadı. Antrenmana devam etmek için “Trainer bağla”ya bas.',
@@ -395,7 +401,8 @@ const I18N = {
     sum_resume:'Antrenmana devam et', sum_done:'Bitti', sum_discard:'Sil',
     zp1:'Toparlanma', zp2:'Dayanıklılık', zp3:'Tempo', zp4:'Eşik', zp5:'VO2max', zp6:'Anaerobik', zp7:'Nöromüsküler',
     zh1:'Çok hafif', zh2:'Hafif', zh3:'Orta', zh4:'Sert', zh5:'Maksimum',
-    lap:'Tur', lap_n:'Tur {n}', lap_avg:'ort.', b_lap:'Yeni tur', lap_stand:'Ayakta', sum_laps:'Turlar'
+    lap:'Tur', lap_n:'Tur {n}', lap_avg:'ort.', b_lap:'Yeni tur', lap_stand:'Ayakta', sum_laps:'Turlar',
+    dl_tap:'Bir şey olmazsa kaydetmek için buraya dokun: {name} ({kb} KB)'
   }
 };
 const t = (k, v) => {
@@ -919,16 +926,41 @@ function draw() {
 }
 window.addEventListener('resize', () => { draw(); drawWk(); });
 
+/* ---- Saving files: iOS browsers (Bluefy, Safari) ignore programmatic blob downloads, so use the share sheet + a tappable link ---- */
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let lastBlobUrl = null;
+function dlNote(node) {       // shown right next to the download buttons (the status line at the top can be out of sight)
+  document.querySelectorAll('.dlnote').forEach(el => {
+    el.textContent = '';
+    if (node) el.appendChild(typeof node === 'string' ? document.createTextNode(node) : node.cloneNode(true));
+  });
+}
+async function offerFile(name, mime, data) {
+  const blob = new Blob([data], { type: mime });
+  if (lastBlobUrl && URL.revokeObjectURL) URL.revokeObjectURL(lastBlobUrl);
+  const url = lastBlobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');                       // a real, visible link: tapping it is the most compatible way to save
+  link.href = url; link.download = name;
+  link.textContent = t('dl_tap', { name, kb: Math.max(1, Math.round(blob.size / 1024)) });
+  dlNote(link);
+  if (IS_IOS && typeof File === 'function' && navigator.share && navigator.canShare) {          // iOS: system share sheet (Save to Files, Strava, …)
+    try {
+      const file = new File([blob], name, { type: mime });
+      if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }  // closed by the user: done; any other error: fall back below
+  }
+  const a = document.createElement('a');                          // everywhere else: classic download (anchor must be in the DOM)
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => a.remove(), 1000);
+}
 function downloadCsv() {
-  if (!S.hist.length) { msg(t('m_no_data'), true); return; }
+  if (!S.hist.length) { msg(t('m_no_data'), true); dlNote(t('m_no_data')); return; }
   const L = allLaps();
   const lapOf = tt => { for (const l of L) if (tt > l.t0 - 1e-9 && tt <= l.t1 + 1e-9) return l.n; return L.length ? L[L.length - 1].n : 1; };
   const rows = ['seconds,heart_rate,power_w,target_power_w,cadence_rpm,speed_kmh,kcal,lap']
     .concat(S.hist.map(p => [Math.round(p.t), p.hr ?? '', p.pw ?? '', p.tg ?? '', p.cad ?? '', p.sp ?? '', Math.round(p.kc ?? 0), lapOf(p.t)].join(',')));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-  a.download = 'workout-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv';
-  a.click();
+  offerFile('workout-' + new Date(S.startTs || Date.now()).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv', 'text/csv', rows.join('\n'));
 }
 $('bCsv').onclick = downloadCsv;
 
@@ -1093,12 +1125,8 @@ function buildFit() {
   return new Uint8Array(all);
 }
 function downloadFit() {
-  if (S.hist.length < 10 || !S.startTs) { msg(t('m_no_fit'), true); return; }
-  const bytes = buildFit();
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-  a.download = 'workout-' + new Date(S.startTs).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.fit';
-  a.click();
+  if (S.hist.length < 10 || !S.startTs) { msg(t('m_no_fit'), true); dlNote(t('m_no_fit')); return; }
+  offerFile('workout-' + new Date(S.startTs).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.fit', 'application/octet-stream', buildFit());
 }
 $('bFit').onclick = downloadFit;
 
