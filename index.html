@@ -915,10 +915,45 @@ function control(now) {
   const correction = Math.abs(predictedError) <= dead ? 0 : gain * predictedError;
   const desired = clamp(S.hrBase + correction, lo, hi);
   const next = Math.round(clamp(S.target + clamp(desired - S.target, -step, step), lo, hi));
+  S.hrDecision = { correction_w: correction, desired_power_w: desired, next_power_w: next };
   if (next !== S.target) setPower(next);
   msg(Math.abs(error) <= dead && Math.abs(predictedError) <= dead
     ? t('m_on_target', { h: Math.round(hr) })
     : t('m_ctl', { h: Math.round(hr), t: target, p: next }));
+}
+
+// Per-sample diagnostics; settings are captured now, never reconstructed at export.
+const HR_CSV_FIELDS = ['mode', 'target_hr_bpm', 'stand_active', 'metronome_active', 'target_cadence_rpm',
+  'hr_avg_bpm', 'hr_slope_bpm_s', 'hr_forecast_bpm', 'hr_error_bpm', 'hr_predicted_error_bpm',
+  'hr_base_w', 'hr_signal_age_s', 'control_state', 'control_ran', 'correction_w', 'desired_power_w', 'next_power_w',
+  'learn_wait_s', 'gain_w_bpm', 'max_step_w', 'dead_band_bpm', 'adjust_interval_s',
+  'min_power_w', 'max_power_w', 'safety_hr_bpm', 'warmup_min'];
+function hrDiagnostics(now) {
+  const hr = avgHR(now), age = S.hrTs ? Math.max(0, (now - S.hrTs) / 1000) : null;
+  const valid = hr != null && age != null && age <= 10;
+  const slope = valid ? hrTrend(now) : null;
+  const forecast = valid ? hr + clamp(25 * slope, -12, 12) : null;
+  const auto = S.mode === 'auto';
+  const state = !auto ? S.mode : S.stand ? 'stand' : !S.cp ? 'trainer_unavailable'
+    : !valid ? 'no_hr' : hrLimitReached(now, hr) ? 'hr_limit'
+    : S.el < num('warm') * 60 ? 'warmup' : S.hrDecision ? 'adjust' : 'hold';
+  const round = v => v == null ? null : +v.toFixed(3);
+  return {
+    mode: S.mode, target_hr_bpm: auto ? num('tHR') : null,
+    stand_active: +!!S.stand, metronome_active: +!!MET.on,
+    target_cadence_rpm: MET.on ? metBpm() : null,
+    hr_avg_bpm: round(hr), hr_slope_bpm_s: round(slope), hr_forecast_bpm: round(forecast),
+    hr_error_bpm: auto && valid ? round(num('tHR') - hr) : null,
+    hr_predicted_error_bpm: auto && valid ? round(num('tHR') - forecast) : null,
+    hr_base_w: round(S.hrBase), hr_signal_age_s: round(age), control_state: state,
+    control_ran: +!!S.hrDecision,
+    correction_w: round(S.hrDecision?.correction_w), desired_power_w: round(S.hrDecision?.desired_power_w),
+    next_power_w: S.hrDecision?.next_power_w ?? null,
+    learn_wait_s: auto ? round(Math.max(0, (S.hrLearnAfter - now) / 1000)) : null,
+    gain_w_bpm: num('kp'), max_step_w: num('step'), dead_band_bpm: num('dead'),
+    adjust_interval_s: num('intv'), min_power_w: num('minP'), max_power_w: num('maxP'),
+    safety_hr_bpm: num('hrMax'), warmup_min: num('warm')
+  };
 }
 
 setInterval(() => {
@@ -929,10 +964,7 @@ setInterval(() => {
     S.kj += Math.max(0, S.pw || 0) * dt / 1000;
     loadText();
     if (S.mode === 'zwo' && S.z) { S.zt += dt; zwoApply(); }
-    S.hist.push({ t: S.el, hr: S.hr, pw: S.pw, tg: S.target, cad: S.cad, sp: S.sp, kc: kcal() });
-    if ((S.n5 = (S.n5 || 0) + 1) % 5 === 1) loadStat();
-    lapTick();
-    if (now - (S.saveAt || 0) > 10000) { S.saveAt = now; saveSession(false); }
+    S.hrDecision = null;
     if (S.mode === 'auto' && !S.stand && S.cp) {
       if (hrLimitReached(now)) {
         const [lo] = hrPowerBounds();
@@ -946,6 +978,10 @@ setInterval(() => {
         S.lastCtl = now; control(now);
       }
     }
+    S.hist.push({ t: S.el, hr: S.hr, pw: S.pw, tg: S.target, cad: S.cad, sp: S.sp, kc: kcal(), ctl: hrDiagnostics(now) });
+    if ((S.n5 = (S.n5 || 0) + 1) % 5 === 1) loadStat();
+    lapTick();
+    if (now - (S.saveAt || 0) > 10000) { S.saveAt = now; saveSession(false); }
   }
   if (S.mode === 'zwo') { renderTarget(); updateZinfo(); }
   if (S.stand && S.stand.until && now >= S.stand.until) endStand(true);
@@ -1030,8 +1066,8 @@ function downloadCsv() {
   if (!S.hist.length) { msg(t('m_no_data'), true); dlNote(t('m_no_data')); return; }
   const L = allLaps();
   const lapOf = tt => { for (const l of L) if (tt > l.t0 - 1e-9 && tt <= l.t1 + 1e-9) return l.n; return L.length ? L[L.length - 1].n : 1; };
-  const rows = ['seconds,heart_rate,power_w,target_power_w,cadence_rpm,speed_kmh,kcal,lap']
-    .concat(S.hist.map(p => [Math.round(p.t), p.hr ?? '', p.pw ?? '', p.tg ?? '', p.cad ?? '', p.sp ?? '', Math.round(p.kc ?? 0), lapOf(p.t)].join(',')));
+  const rows = [['seconds,heart_rate,power_w,target_power_w,cadence_rpm,speed_kmh,kcal,lap', ...HR_CSV_FIELDS].join(',')]
+    .concat(S.hist.map(p => [Math.round(p.t), p.hr ?? '', p.pw ?? '', p.tg ?? '', p.cad ?? '', p.sp ?? '', Math.round(p.kc ?? 0), lapOf(p.t), ...HR_CSV_FIELDS.map(k => p.ctl?.[k] ?? '')].join(',')));
   offerFile('workout-' + new Date(S.startTs || Date.now()).toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.csv', 'text/csv', rows.join('\n'));
 }
 $('bCsv').onclick = downloadCsv;
@@ -1407,14 +1443,14 @@ function saveSession(ended) {
     localStorage.setItem(SESS_KEY, JSON.stringify({
       v: 1, ended: !!ended, startTs: S.startTs, el: S.el, kj: S.kj, mode: S.mode, hrBase: S.hrBase, zt: S.zt, zAdj: S.zAdj, laps: S.laps, lap: S.lap,
       rows: S.hist.map(p => [+p.t.toFixed(1), p.hr, p.pw, p.tg, p.cad == null ? null : Math.round(p.cad),
-                             p.sp == null ? null : +p.sp.toFixed(1), +(p.kc || 0).toFixed(1)])
+                             p.sp == null ? null : +p.sp.toFixed(1), +(p.kc || 0).toFixed(1), p.ctl ?? null])
     }));
   } catch (e) { /* storage full or unavailable – autosave is best-effort */ }
 }
 function restoreSession() {
   let o; try { o = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) { return; }
   if (!o || o.v !== 1 || !Array.isArray(o.rows) || o.rows.length < 30) return;
-  S.hist = o.rows.map(r => ({ t: r[0], hr: r[1], pw: r[2], tg: r[3], cad: r[4], sp: r[5], kc: r[6] }));
+  S.hist = o.rows.map(r => ({ t: r[0], hr: r[1], pw: r[2], tg: r[3], cad: r[4], sp: r[5], kc: r[6], ctl: r[7] ?? null }));
   S.startTs = o.startTs; S.el = o.el; S.kj = o.kj; S.target = S.hist[S.hist.length - 1].tg || 0;
   S.hrBase = Number.isFinite(o.hrBase) ? o.hrBase : null;
   S.laps = o.laps || []; S.lap = o.lap || null; S.lapPend = null;
