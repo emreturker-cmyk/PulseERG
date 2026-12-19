@@ -36,6 +36,8 @@ h1{font-size:1.3rem;margin:0;font-weight:650}
 .stat em{display:block;font-style:normal;color:var(--mute);font-size:.8rem;white-space:nowrap}
 .stat.hr b{color:var(--hr)}
 .stat.pw b{color:var(--pw)}
+.stat.pw .power-target{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.stat.pw .power-target b{color:var(--tg)}
 
 /* target area */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -142,7 +144,12 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 
 <section class="trio">
   <div class="stat hr"><small data-i="hr">Heart rate</small><b id="vHr">--</b><em>bpm</em></div>
-  <div class="stat pw"><small data-i="power">Power</small><b id="vPw">--</b><em id="vTg">W · target --</em></div>
+  <div class="stat pw">
+    <small data-i="power">Power</small><b id="vPw">--</b><em>W</em>
+    <div class="power-target" id="powerTarget">
+      <small data-i="power_target">Target power (W)</small><b id="vTg">--</b>
+    </div>
+  </div>
   <div class="stat"><small data-i="cadence">Cadence</small><b id="vCad">--</b><em>rpm</em></div>
 </section>
 
@@ -285,7 +292,7 @@ const toEl = id => {
 let LANG = 'en';
 const I18N = {
   en: {
-    time:'Time', hr:'Heart rate', power:'Power', cadence:'Cadence', w_target:'W · target {w}',
+    time:'Time', hr:'Heart rate', power:'Power', cadence:'Cadence', power_target:'Target power (W)',
     cap_hr:'Target heart rate', cap_pw:'Target power', cap_zwo:'Target power (workout)', u_watts:'watts', adj:'{a} W offset',
     inc:'Increase by {n}', dec:'Decrease by {n}', mode:'Mode', start:'Start', stop:'Stop',
     m_auto:'Follow<br>heart rate', m_man:'Manual<br>power', m_zwo:'Workout<br>(ZWO)',
@@ -345,7 +352,7 @@ const I18N = {
     dl_tap:'If nothing happens, tap here to save: {name} ({kb} KB)'
   },
   tr: {
-    time:'Süre', hr:'Nabız', power:'Ölçülen güç', cadence:'Kadans', w_target:'W · hedef {w}',
+    time:'Süre', hr:'Nabız', power:'Ölçülen güç', cadence:'Kadans', power_target:'Hedef güç (W)',
     cap_hr:'Hedef nabız', cap_pw:'Hedef güç', cap_zwo:'Hedef güç (antrenman)', u_watts:'watt', adj:'{a} W ayar',
     inc:'{n} artır', dec:'{n} azalt', mode:'Mod', start:'Başlat', stop:'Durdur',
     m_auto:'Nabıza<br>göre', m_man:'Manuel<br>sabit güç', m_zwo:'Antrenman<br>(ZWO)',
@@ -425,7 +432,7 @@ function applyLang() {
   [['mM1', -1], ['mP1', 1], ['mM5', -5], ['mP5', 5]].forEach(([id, d]) =>
     $(id).setAttribute('aria-label', t(d > 0 ? 'inc' : 'dec', { n: Math.abs(d) })));
   if (!msgUsed) hintUI();
-  $('vTg').textContent = t('w_target', { w: S.target || '--' });
+  $('vTg').textContent = S.target || S.running || S.hist.length ? S.target : '--';
   renderTarget(); connUI(); zNameUI(); updateZinfo(); goUI(); metUI(); standUI(); drawWk();
   if (!$('sumModal').hidden) renderSummary();
   loadText(); lapUI();
@@ -462,6 +469,7 @@ function zBaseW() {
   return i ? i.watts : 0;
 }
 function renderTarget() {
+  $('powerTarget').hidden = S.mode !== 'auto';
   let v, cap, unit, cls;
   if (S.mode === 'zwo') {
     v = clamp(zBaseW() + S.zAdj, 0, 999);
@@ -506,7 +514,7 @@ function cpWrite(bytes) {
 function setPower(w) {
   w = Math.round(clamp(w, 0, 2000));
   S.target = w;
-  $('vTg').textContent = t('w_target', { w });
+  $('vTg').textContent = w;
   return cpWrite([0x05, w & 0xff, (w >> 8) & 0xff]);
 }
 
