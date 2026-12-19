@@ -794,6 +794,7 @@ async function startSession() {
     w0 = clamp(w0, lo, hi);
     S.hrBase ??= w0;
     S.hrLearnAfter = Date.now() + 30000;
+    S.hrRecovery = null;
     if (hrLimitReached()) w0 = Math.min(w0, lo);
   }
   await setPower(w0);
@@ -873,24 +874,37 @@ function hrLimitReached(now = Date.now(), hr = avgHR(now)) {
   return now - S.hrTs <= 10000 && Math.max(hr ?? 0, S.hr ?? 0) >= num('hrMax');
 }
 
+const HR_RECOVERY_ENTER_BPM = 8;
+const HR_RECOVERY_EXIT_BPM = 3;
+const HR_RECOVERY_STABLE_MS = 30000;
+
+function holdHrLearning(reason) {
+  S.hrRecovery = { reason, stableSince: null };
+}
+
 function resumeHrControl() {
   const now = Date.now();
   const [lo, hi] = hrPowerBounds();
   S.hrBase = clamp(S.hrBase ?? (num('startP') || lo), lo, hi);
-  S.hrLearnAfter = now + 30000;
+  holdHrLearning('auto_return');
   S.lastCtl = now;
   if (hrLimitReached(now)) {
     setPower(lo);
     msg(t('m_hr_limit'), true);
   } else {
-    setPower(S.hrBase);
-    msg(t('m_mode_auto'));
+    // Leave the override immediately, without stepping up on stale HR data.
+    const returnPower = clamp(Math.min(S.target, S.hrBase), lo, hi);
+    if (!control(now, returnPower) && returnPower !== S.target) setPower(returnPower);
   }
 }
 
-function control(now) {
+function control(now, fromPower = S.target) {
   const hr = avgHR(now);
-  if (hr == null || now - S.hrTs > 10000) { msg(t('m_no_hr_sig'), true); return; }
+  if (hr == null || now - S.hrTs > 10000) {
+    if (S.hrRecovery) S.hrRecovery.stableSince = null;
+    msg(t('m_no_hr_sig'), true);
+    return false;
+  }
   const target = num('tHR');
   if (!Number.isFinite(target)) return;
   const [lo, hi] = hrPowerBounds();
@@ -903,9 +917,19 @@ function control(now) {
   const predictedError = target - forecast;
   S.hrBase = clamp(S.hrBase ?? S.target, lo, hi);
 
+  if (!S.hrRecovery && Math.abs(error) >= HR_RECOVERY_ENTER_BPM) holdHrLearning('large_hr_error');
+  if (S.hrRecovery) {
+    if (Math.abs(error) <= HR_RECOVERY_EXIT_BPM && Math.abs(slope) < 0.1) {
+      S.hrRecovery.stableSince ??= now;
+      if (now - S.hrRecovery.stableSince >= HR_RECOVERY_STABLE_MS) S.hrRecovery = null;
+    } else {
+      S.hrRecovery.stableSince = null;
+    }
+  }
+
   // Let the previous workload take effect before learning a new steady power.
   // Correct a persistent error gradually once heart rate has nearly flattened.
-  if (now >= S.hrLearnAfter && Math.abs(slope) < 0.1) {
+  if (!S.hrRecovery && now >= S.hrLearnAfter && Math.abs(slope) < 0.1) {
     const adjustment = Math.abs(error) <= dead
       ? (S.target - S.hrBase) * 0.15
       : clamp(0.2 * gain * error, -step / 2, step / 2);
@@ -914,12 +938,13 @@ function control(now) {
 
   const correction = Math.abs(predictedError) <= dead ? 0 : gain * predictedError;
   const desired = clamp(S.hrBase + correction, lo, hi);
-  const next = Math.round(clamp(S.target + clamp(desired - S.target, -step, step), lo, hi));
+  const next = Math.round(clamp(fromPower + clamp(desired - fromPower, -step, step), lo, hi));
   S.hrDecision = { correction_w: correction, desired_power_w: desired, next_power_w: next };
   if (next !== S.target) setPower(next);
   msg(Math.abs(error) <= dead && Math.abs(predictedError) <= dead
     ? t('m_on_target', { h: Math.round(hr) })
     : t('m_ctl', { h: Math.round(hr), t: target, p: next }));
+  return true;
 }
 
 // Per-sample diagnostics; settings are captured now, never reconstructed at export.
@@ -927,7 +952,7 @@ const HR_CSV_FIELDS = ['mode', 'target_hr_bpm', 'stand_active', 'metronome_activ
   'hr_avg_bpm', 'hr_slope_bpm_s', 'hr_forecast_bpm', 'hr_error_bpm', 'hr_predicted_error_bpm',
   'hr_base_w', 'hr_signal_age_s', 'control_state', 'control_ran', 'correction_w', 'desired_power_w', 'next_power_w',
   'learn_wait_s', 'gain_w_bpm', 'max_step_w', 'dead_band_bpm', 'adjust_interval_s',
-  'min_power_w', 'max_power_w', 'safety_hr_bpm', 'warmup_min'];
+  'min_power_w', 'max_power_w', 'safety_hr_bpm', 'warmup_min', 'hr_learning_hold'];
 function hrDiagnostics(now) {
   const hr = avgHR(now), age = S.hrTs ? Math.max(0, (now - S.hrTs) / 1000) : null;
   const valid = hr != null && age != null && age <= 10;
@@ -952,7 +977,8 @@ function hrDiagnostics(now) {
     learn_wait_s: auto ? round(Math.max(0, (S.hrLearnAfter - now) / 1000)) : null,
     gain_w_bpm: num('kp'), max_step_w: num('step'), dead_band_bpm: num('dead'),
     adjust_interval_s: num('intv'), min_power_w: num('minP'), max_power_w: num('maxP'),
-    safety_hr_bpm: num('hrMax'), warmup_min: num('warm')
+    safety_hr_bpm: num('hrMax'), warmup_min: num('warm'),
+    hr_learning_hold: auto ? S.hrRecovery?.reason ?? null : null
   };
 }
 
@@ -971,6 +997,7 @@ setInterval(() => {
         if (S.target > lo) setPower(lo);
         S.lastCtl = now;
         S.hrLearnAfter = now + 30000;
+        holdHrLearning('hr_limit');
         msg(t('m_hr_limit'), true);
       } else if (S.el < num('warm') * 60) {
         msg(t('m_warm', { s: Math.ceil(num('warm') * 60 - S.el) }));
