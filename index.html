@@ -33,11 +33,11 @@ h1{font-size:1.3rem;margin:0;font-weight:650}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;min-width:0}
 .stat small{color:var(--mute);font-size:.82rem;display:block}
 .stat b{display:block;font-size:2.3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
-.stat em{display:block;font-style:normal;color:var(--mute);font-size:.8rem;white-space:nowrap}
 .stat.hr b{color:var(--hr)}
 .stat.pw b{color:var(--pw)}
-.stat.pw .power-target{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.stat.pw .power-target b{color:var(--tg)}
+.stat .stat-extra{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.stat #vTg{color:var(--tg)}
+.stat #vKc{color:inherit}
 
 /* target area */
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -139,18 +139,21 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 
 <header class="top">
   <h1>PulseERG</h1>
-  <div class="time"><div><span data-i="time">Time</span> <b id="vTm">0:00</b></div><small id="vKc">0 kcal · TSS 0</small></div>
+  <div class="time"><div><span data-i="time">Time</span> <b id="vTm">0:00</b></div><small id="vTss">TSS 0</small></div>
 </header>
 
 <section class="trio">
-  <div class="stat hr"><small data-i="hr">Heart rate</small><b id="vHr">--</b><em>bpm</em></div>
+  <div class="stat hr">
+    <small data-i="hr">Heart rate</small><b id="vHr">--</b>
+    <div class="stat-extra"><small data-i="sum_kcal">Calories</small><b id="vKc">0</b></div>
+  </div>
   <div class="stat pw">
-    <small data-i="power">Power</small><b id="vPw">--</b><em>W</em>
-    <div class="power-target" id="powerTarget">
+    <small data-i="power">Power</small><b id="vPw">--</b>
+    <div class="stat-extra" id="powerTarget">
       <small data-i="power_target">Target power (W)</small><b id="vTg">--</b>
     </div>
   </div>
-  <div class="stat"><small data-i="cadence">Cadence</small><b id="vCad">--</b><em>rpm</em></div>
+  <div class="stat"><small data-i="cadence">Cadence</small><b id="vCad">--</b></div>
 </section>
 
 <div class="lapbar">
@@ -215,7 +218,7 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 <details class="fold" id="gdet">
 <summary data-i="s_chart">Chart</summary>
 <canvas id="cv"></canvas>
-<div class="legend"><i style="background:var(--hr)"></i><span data-i="lg_hr">heart rate</span><i style="background:var(--pw)"></i><span data-i="lg_pw">power</span><i style="background:var(--tg)"></i><span data-i="lg_tg">target power</span></div>
+<div class="legend"><i style="background:var(--hr)"></i><span data-i="lg_hr">heart rate</span><i style="background:var(--hr);opacity:.25"></i><span data-i="lg_hr_target">target HR ±5 bpm</span><i style="background:var(--pw)"></i><span data-i="lg_pw">power</span><i style="background:var(--tg)"></i><span data-i="lg_tg">target power</span></div>
 <div class="row"><button id="bFit" class="primary" data-i="b_fit">Download FIT</button><button id="bCsv" data-i="b_csv">Download CSV</button></div>
 <div class="dlnote"></div>
 </details>
@@ -308,7 +311,7 @@ const I18N = {
     met_mul:'Beats per pedal turn', met_mul1:'1 (once per turn)', met_mul2:'2 (once per leg)', met_vol:'Volume',
     met_cad:'Measured cadence: {c} rpm ({d})', met_cad_none:'Measured cadence: -- rpm',
     met_auto:'Run together with Start/Stop', met_on:' · on',
-    s_chart:'Chart', lg_hr:'heart rate', lg_pw:'power', lg_tg:'target power', b_fit:'Download FIT', b_csv:'Download CSV',
+    s_chart:'Chart', lg_hr:'heart rate', lg_hr_target:'target HR ±5 bpm', lg_pw:'power', lg_tg:'target power', b_fit:'Download FIT', b_csv:'Download CSV',
     s_settings:'Settings', l_lang:'Language', l_hrMax:'Safety heart-rate limit (bpm)', l_startP:'Start power (W)',
     l_minP:'Min power (W)', l_maxP:'Max power (W)', l_warm:'Warm-up (min, fixed power)', l_intv:'Adjust interval (s)',
     l_kp:'Gain (W/bpm)', l_step:'Max step (W)', l_dead:'Dead band (± bpm)', l_standW:'Stand-up power (W)',
@@ -368,7 +371,7 @@ const I18N = {
     met_mul:'Vuruş / pedal turu', met_mul1:'1 (her turda bir)', met_mul2:'2 (her ayakta bir)', met_vol:'Ses seviyesi',
     met_cad:'Ölçülen kadans: {c} rpm ({d})', met_cad_none:'Ölçülen kadans: -- rpm',
     met_auto:'Başlat/Durdur ile birlikte çalışsın', met_on:' · açık',
-    s_chart:'Grafik', lg_hr:'nabız', lg_pw:'güç', lg_tg:'hedef güç', b_fit:'FIT indir', b_csv:'CSV indir',
+    s_chart:'Grafik', lg_hr:'nabız', lg_hr_target:'hedef nabız ±5 bpm', lg_pw:'güç', lg_tg:'hedef güç', b_fit:'FIT indir', b_csv:'CSV indir',
     s_settings:'Ayarlar', l_lang:'Dil', l_hrMax:'Güvenlik üst sınırı (bpm)', l_startP:'Başlangıç gücü (W)',
     l_minP:'Min güç (W)', l_maxP:'Max güç (W)', l_warm:'Isınma (dk, güç sabit)', l_intv:'Ayar aralığı (sn)',
     l_kp:'Kazanç (W/bpm)', l_step:'Maks. adım (W)', l_dead:'Ölü bölge (± bpm)', l_standW:'Ayağa kalkma gücü (W)',
@@ -802,7 +805,7 @@ async function startSession() {
     w0 = clamp(w0, lo, hi);
     S.hrBase ??= w0;
     S.hrLearnAfter = Date.now() + 30000;
-    S.hrRecovery = null;
+    S.hrLearnHoldReason = null;
     if (hrLimitReached()) w0 = Math.min(w0, lo);
   }
   await setPower(w0);
@@ -882,19 +885,18 @@ function hrLimitReached(now = Date.now(), hr = avgHR(now)) {
   return now - S.hrTs <= 10000 && Math.max(hr ?? 0, S.hr ?? 0) >= num('hrMax');
 }
 
-const HR_RECOVERY_ENTER_BPM = 8;
-const HR_RECOVERY_EXIT_BPM = 3;
-const HR_RECOVERY_STABLE_MS = 30000;
+const HR_LEARNING_HOLD_MS = 30000;
 
-function holdHrLearning(reason) {
-  S.hrRecovery = { reason, stableSince: null };
+function holdHrLearning(now, reason) {
+  S.hrLearnAfter = now + HR_LEARNING_HOLD_MS;
+  S.hrLearnHoldReason = reason;
 }
 
 function resumeHrControl() {
   const now = Date.now();
   const [lo, hi] = hrPowerBounds();
   S.hrBase = clamp(S.hrBase ?? (num('startP') || lo), lo, hi);
-  holdHrLearning('auto_return');
+  holdHrLearning(now, 'auto_return');
   S.lastCtl = now;
   if (hrLimitReached(now)) {
     setPower(lo);
@@ -909,12 +911,11 @@ function resumeHrControl() {
 function control(now, fromPower = S.target) {
   const hr = avgHR(now);
   if (hr == null || now - S.hrTs > 10000) {
-    if (S.hrRecovery) S.hrRecovery.stableSince = null;
     msg(t('m_no_hr_sig'), true);
     return false;
   }
   const target = num('tHR');
-  if (!Number.isFinite(target)) return;
+  if (!Number.isFinite(target)) return false;
   const [lo, hi] = hrPowerBounds();
   const slope = hrTrend(now);
   const dead = clamp(num('dead') || 0, 0, 10);
@@ -925,19 +926,9 @@ function control(now, fromPower = S.target) {
   const predictedError = target - forecast;
   S.hrBase = clamp(S.hrBase ?? S.target, lo, hi);
 
-  if (!S.hrRecovery && Math.abs(error) >= HR_RECOVERY_ENTER_BPM) holdHrLearning('large_hr_error');
-  if (S.hrRecovery) {
-    if (Math.abs(error) <= HR_RECOVERY_EXIT_BPM && Math.abs(slope) < 0.1) {
-      S.hrRecovery.stableSince ??= now;
-      if (now - S.hrRecovery.stableSince >= HR_RECOVERY_STABLE_MS) S.hrRecovery = null;
-    } else {
-      S.hrRecovery.stableSince = null;
-    }
-  }
-
   // Let the previous workload take effect before learning a new steady power.
   // Correct a persistent error gradually once heart rate has nearly flattened.
-  if (!S.hrRecovery && now >= S.hrLearnAfter && Math.abs(slope) < 0.1) {
+  if (now >= S.hrLearnAfter && Math.abs(slope) < 0.1) {
     const adjustment = Math.abs(error) <= dead
       ? (S.target - S.hrBase) * 0.15
       : clamp(0.2 * gain * error, -step / 2, step / 2);
@@ -986,7 +977,7 @@ function hrDiagnostics(now) {
     gain_w_bpm: num('kp'), max_step_w: num('step'), dead_band_bpm: num('dead'),
     adjust_interval_s: num('intv'), min_power_w: num('minP'), max_power_w: num('maxP'),
     safety_hr_bpm: num('hrMax'), warmup_min: num('warm'),
-    hr_learning_hold: auto ? S.hrRecovery?.reason ?? null : null
+    hr_learning_hold: auto && now < S.hrLearnAfter ? S.hrLearnHoldReason ?? null : null
   };
 }
 
@@ -1004,8 +995,7 @@ setInterval(() => {
         const [lo] = hrPowerBounds();
         if (S.target > lo) setPower(lo);
         S.lastCtl = now;
-        S.hrLearnAfter = now + 30000;
-        holdHrLearning('hr_limit');
+        holdHrLearning(now, 'hr_limit');
         msg(t('m_hr_limit'), true);
       } else if (S.el < num('warm') * 60) {
         msg(t('m_warm', { s: Math.ceil(num('warm') * 60 - S.el) }));
@@ -1040,7 +1030,11 @@ function draw() {
   const tEnd = d.length ? Math.max(d[d.length - 1].t, 60) : 60, t0 = Math.max(0, tEnd - WIN);
   const pad = { l: 36, r: 40, t: 10, b: 14 };
   const X = t => pad.l + (t - t0) / (tEnd - t0) * (w - pad.l - pad.r);
-  const hrMin = 60, hrMaxV = Math.max(180, num('hrMax') + 5);
+  const targetBand = 5;
+  const targets = d.filter((p, i) => (d[i + 1]?.t ?? p.t) >= t0)
+    .map(p => p.ctl?.target_hr_bpm).filter(Number.isFinite);
+  const hrMin = Math.min(60, ...targets.map(v => v - targetBand));
+  const hrMaxV = Math.max(180, num('hrMax') + 5, ...targets.map(v => v + targetBand));
   const pMaxV = Math.max(300, num('maxP') * 1.15, ...d.map(p => p.tg || 0));
   const YH = v => h - pad.b - (v - hrMin) / (hrMaxV - hrMin) * (h - pad.t - pad.b);
   const YP = v => h - pad.b - v / pMaxV * (h - pad.t - pad.b);
@@ -1061,10 +1055,34 @@ function draw() {
     });
     g.stroke(); g.setLineDash([]);
   };
-  // target heart-rate line
-  g.strokeStyle = css('--hr'); g.globalAlpha = .35; g.setLineDash([5, 5]); g.beginPath();
-  g.moveTo(pad.l, YH(num('tHR'))); g.lineTo(w - pad.r, YH(num('tHR'))); g.stroke();
-  g.setLineDash([]); g.globalAlpha = 1;
+  // Hold each recorded target until the next sample.
+  g.save();
+  g.fillStyle = g.strokeStyle = css('--hr');
+  g.lineWidth = 1.5;
+  g.setLineDash([5, 5]);
+  g.globalAlpha = .14;
+  g.beginPath();
+  let previousTarget = null;
+  d.forEach((p, i) => {
+    const end = d[i + 1]?.t ?? p.t;
+    const target = p.ctl?.target_hr_bpm;
+    if (end < t0 || !Number.isFinite(target)) {
+      previousTarget = null;
+      return;
+    }
+    const x = X(Math.max(t0, p.t));
+    const xEnd = X(end);
+    const y = YH(target);
+    const top = YH(target + targetBand);
+    g.fillRect(x, top, xEnd - x, YH(target - targetBand) - top);
+    if (previousTarget == null) g.moveTo(x, y);
+    else if (previousTarget !== target) g.lineTo(x, y);
+    g.lineTo(xEnd, y);
+    previousTarget = target;
+  });
+  g.globalAlpha = .65;
+  g.stroke();
+  g.restore();
   line('hr', YH, css('--hr')); line('pw', YP, css('--pw')); line('tg', YP, css('--tg'), [6, 4]);
 }
 window.addEventListener('resize', () => { draw(); drawWk(); });
@@ -1414,7 +1432,10 @@ function calcStats(h) {
   return { dur, avgP, maxP, np, ifv, tss, avgH: nH ? sumH / nH : 0, maxH, avgC: nC ? sumC / nC : 0, dist, pz, hz, kcal: kcal(), ftp, maxHr };
 }
 function loadStat() { const st = S.hist.length ? calcStats(S.hist) : null; S.tss = st ? st.tss : 0; }
-function loadText() { $('vKc').textContent = Math.round(kcal()) + ' kcal · TSS ' + Math.round(S.tss || 0); }
+function loadText() {
+  $('vKc').textContent = Math.round(kcal());
+  $('vTss').textContent = 'TSS ' + Math.round(S.tss || 0);
+}
 
 /* ---- Summary screen ---- */
 function fmtHMS(sec) {
