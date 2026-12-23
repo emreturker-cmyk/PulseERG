@@ -1035,7 +1035,8 @@ function draw() {
     .map(p => p.ctl?.target_hr_bpm).filter(Number.isFinite);
   const hrMin = Math.min(60, ...targets.map(v => v - targetBand));
   const hrMaxV = Math.max(180, num('hrMax') + 5, ...targets.map(v => v + targetBand));
-  const pMaxV = Math.max(300, num('maxP') * 1.15, ...d.map(p => p.tg || 0));
+  const powerTargetBand = 10;
+  const pMaxV = Math.max(300, num('maxP') * 1.15, ...d.map(p => (p.tg || 0) + powerTargetBand));
   const YH = v => h - pad.b - (v - hrMin) / (hrMaxV - hrMin) * (h - pad.t - pad.b);
   const YP = v => h - pad.b - v / pMaxV * (h - pad.t - pad.b);
   g.font = '11px system-ui'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line'); g.lineWidth = 1;
@@ -1045,16 +1046,31 @@ function draw() {
     g.textAlign = 'right'; g.fillText(Math.round(hv), pad.l - 6, y + 4);
     g.textAlign = 'left'; g.fillText(Math.round(pMaxV * i / 4), w - pad.r + 6, h - pad.b - (h - pad.t - pad.b) * i / 4 + 4);
   }
-  const line = (key, Y, color, dash) => {
+  const line = (key, Y, color, dash, points = d) => {
     g.beginPath(); g.strokeStyle = color; g.lineWidth = 2; g.setLineDash(dash || []);
     let on = false;
-    d.forEach(p => {
+    points.forEach(p => {
       if (p.t < t0 || p[key] == null) { on = false; return; }
       const x = X(p.t), y = Y(p[key]);
       on ? g.lineTo(x, y) : g.moveTo(x, y); on = true;
     });
     g.stroke(); g.setLineDash([]);
   };
+  // Keep the stored/exported power raw; smooth only the chart with a 5-sample rolling average.
+  const powerLine = [];
+  let powerSum = 0;
+  const smoothedPower = d.map(p => {
+    if (p.pw != null) {
+      powerLine.push(p.pw);
+      powerSum += p.pw;
+      if (powerLine.length > 5) powerSum -= powerLine.shift();
+      return { ...p, pw: powerSum / powerLine.length };
+    } else {
+      powerLine.length = 0;
+      powerSum = 0;
+      return p;
+    }
+  });
   // Hold each recorded target until the next sample.
   g.save();
   g.fillStyle = g.strokeStyle = css('--hr');
@@ -1083,7 +1099,21 @@ function draw() {
   g.globalAlpha = .65;
   g.stroke();
   g.restore();
-  line('hr', YH, css('--hr')); line('pw', YP, css('--pw')); line('tg', YP, css('--tg'), [6, 4]);
+  // Show the acceptable range around each recorded target power.
+  g.save();
+  g.fillStyle = css('--tg');
+  g.globalAlpha = .14;
+  d.forEach((p, i) => {
+    const end = d[i + 1]?.t ?? p.t;
+    if (end < t0 || !Number.isFinite(p.tg)) return;
+    const x = X(Math.max(t0, p.t));
+    const xEnd = X(end);
+    const top = YP(p.tg + powerTargetBand);
+    const bottom = YP(Math.max(0, p.tg - powerTargetBand));
+    g.fillRect(x, top, xEnd - x, bottom - top);
+  });
+  g.restore();
+  line('hr', YH, css('--hr')); line('pw', YP, css('--pw'), null, smoothedPower); line('tg', YP, css('--tg'), [6, 4]);
 }
 window.addEventListener('resize', () => { draw(); drawWk(); });
 
