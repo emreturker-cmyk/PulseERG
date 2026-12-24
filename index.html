@@ -1109,9 +1109,10 @@ function render() {
 }
 function draw() {
   const c = $('cv'), dpr = window.devicePixelRatio || 1;
+  c.style.height = S.zoom ? '440px' : '';
   const w = c.clientWidth, h = c.clientHeight;
   if (!w) return;
-  if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const zoom = !!S.zoom, WIN = (zoom ? clamp(num('zoomMin') || 5, 1, 20) : 20) * 60, d = S.hist;
@@ -1140,14 +1141,18 @@ function draw() {
     if (hrR) [hrMin, hrMaxV] = hrR;
     if (pwR) [pMinV, pMaxV] = pwR;
   }
-  const YH = v => h - pad.b - (v - hrMin) / (hrMaxV - hrMin) * (h - pad.t - pad.b);
-  const YP = v => h - pad.b - (v - pMinV) / (pMaxV - pMinV) * (h - pad.t - pad.b);
+  const full = [pad.t, h - pad.b], mid = (full[0] + full[1]) / 2, gap = 10;
+  const areaH = zoom ? [full[0], mid - gap] : full, areaP = zoom ? [mid + gap, full[1]] : full;
+  const at = (f, [top, bottom]) => bottom - f * (bottom - top);
+  const YH = v => at((v - hrMin) / (hrMaxV - hrMin), areaH);
+  const YP = v => at((v - pMinV) / (pMaxV - pMinV), areaP);
   g.font = '11px system-ui'; g.fillStyle = css('--mute'); g.strokeStyle = css('--line'); g.lineWidth = 1;
+  const gridLine = y => { g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke(); };
   for (let i = 0; i <= 4; i++) {
-    const hv = hrMin + (hrMaxV - hrMin) * i / 4, y = YH(hv);
-    g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke();
-    g.textAlign = 'right'; g.fillText(Math.round(hv), pad.l - 6, y + 4);
-    g.textAlign = 'left'; g.fillText(Math.round(pMinV + (pMaxV - pMinV) * i / 4), w - pad.r + 6, h - pad.b - (h - pad.t - pad.b) * i / 4 + 4);
+    const hv = hrMin + (hrMaxV - hrMin) * i / 4, pv = pMinV + (pMaxV - pMinV) * i / 4;
+    gridLine(YH(hv)); if (zoom) gridLine(YP(pv));
+    g.textAlign = 'right'; g.fillText(Math.round(hv), pad.l - 6, YH(hv) + 4);
+    g.textAlign = 'left'; g.fillText(Math.round(pv), w - pad.r + 6, YP(pv) + 4);
   }
   const line = (key, Y, color, dash, points = d) => {
     g.beginPath(); g.strokeStyle = color; g.lineWidth = 2; g.setLineDash(dash || []);
