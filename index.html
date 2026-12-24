@@ -184,18 +184,13 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 <button id="bStand" type="button">Stand up</button>
 <div id="msg">To start, connect your trainer below. Without a heart-rate strap it runs in manual power mode.</div>
 
-<details class="fold" id="zdet">
-<summary data-i="s_workout">Workout (ZWO)</summary>
-<div class="panel" id="zpanel">
-  <div class="crow"><button id="bZwo" data-i="z_load">Load ZWO file</button><span class="conn" id="zName">no file selected</span></div>
-  <input type="file" id="zFile" hidden>
-  <canvas id="wk"></canvas>
-  <div class="zinfo" id="zInfo">No workout loaded yet.</div>
-  <div class="row"><button id="bPrev" data-i="z_prev">Previous step</button><button id="bSkip" data-i="z_next">Next step</button></div>
-  <label class="chk"><input type="checkbox" id="zSafe" checked><span data-i="z_safe">Heart-rate safety limit also applies in workout mode (power drops to the minimum if exceeded)</span></label>
-</div>
+<details class="fold" id="gdet">
+<summary data-i="s_chart">Chart</summary>
+<canvas id="cv"></canvas>
+<div class="legend"><i style="background:var(--hr)"></i><span data-i="lg_hr">heart rate</span><i style="background:var(--hr);opacity:.25"></i><span data-i="lg_hr_target">target HR ±5 bpm</span><i style="background:var(--pw)"></i><span data-i="lg_pw">power</span><i style="background:var(--tg)"></i><span data-i="lg_tg">target power</span></div>
+<div class="row"><button id="bFit" class="primary" data-i="b_fit">Download FIT</button><button id="bCsv" data-i="b_csv">Download CSV</button></div>
+<div class="dlnote"></div>
 </details>
-
 <details class="fold" id="mdet">
 <summary><span><span data-i="s_met">Metronome</span> <small id="mSum" style="color:var(--mute);font-weight:400"></small></span></summary>
 <div class="panel">
@@ -217,14 +212,19 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
   <label class="chk"><input type="checkbox" id="metAuto"><span data-i="met_auto">Run together with Start/Stop</span></label>
 </div>
 </details>
-
-<details class="fold" id="gdet">
-<summary data-i="s_chart">Chart</summary>
-<canvas id="cv"></canvas>
-<div class="legend"><i style="background:var(--hr)"></i><span data-i="lg_hr">heart rate</span><i style="background:var(--hr);opacity:.25"></i><span data-i="lg_hr_target">target HR ±5 bpm</span><i style="background:var(--pw)"></i><span data-i="lg_pw">power</span><i style="background:var(--tg)"></i><span data-i="lg_tg">target power</span></div>
-<div class="row"><button id="bFit" class="primary" data-i="b_fit">Download FIT</button><button id="bCsv" data-i="b_csv">Download CSV</button></div>
-<div class="dlnote"></div>
+<details class="fold" id="zdet">
+<summary data-i="s_workout">Workout (ZWO)</summary>
+<div class="panel" id="zpanel">
+  <div class="crow"><button id="bZwo" data-i="z_load">Load ZWO file</button><span class="conn" id="zName">no file selected</span></div>
+  <input type="file" id="zFile" hidden>
+  <canvas id="wk"></canvas>
+  <div class="zinfo" id="zInfo">No workout loaded yet.</div>
+  <div class="row"><button id="bPrev" data-i="z_prev">Previous step</button><button id="bSkip" data-i="z_next">Next step</button></div>
+  <label class="chk"><input type="checkbox" id="zSafe" checked><span data-i="z_safe">Heart-rate safety limit also applies in workout mode (power drops to the minimum if exceeded)</span></label>
+</div>
 </details>
+
+
 
 <details class="fold" id="sdet">
 <summary data-i="s_settings">Settings</summary>
