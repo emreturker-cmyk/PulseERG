@@ -239,6 +239,7 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
     <label><span data-i="l_maxP">Max power (W)</span><input type="number" id="maxP" value="250" min="0" max="999"></label>
     <label><span data-i="l_warm">Warm-up (min, fixed power)</span><input type="number" id="warm" value="5" min="0" max="30"></label>
     <label><span data-i="l_intv">Adjust interval (s)</span><input type="number" id="intv" value="5" min="3" max="60"></label>
+    <label><span data-i="l_zoomMin">Chart zoom window (min)</span><input type="number" id="zoomMin" value="5" min="1" max="20"></label>
     <label><span data-i="l_algo">Heart-rate controller</span><select id="algo"><option value="pi">New (PI + model)</option><option value="classic">Classic</option></select></label>
     <label><span data-i="l_piKc">New: gain Kc (W/bpm)</span><input type="number" id="piKc" value="2" min="0.5" max="4" step="0.1"></label>
     <label><span data-i="l_piTi">New: integral time Ti (s)</span><input type="number" id="piTi" value="60" min="20" max="200"></label>
@@ -351,7 +352,7 @@ const I18N = {
     m_resumed:'Reconnected – workout resumed.',
     m_reconnect_fail:'Could not reconnect. Tap “Connect trainer” to continue the workout.',
     sum_title:'Workout summary', sum_title_rec:'Unfinished workout found', sum_dur:'Duration', sum_kcal:'Calories',
-    kcal_h:'kcal/h (avg)', zoom_on:'zoom · last 5 min', sum_tss:'TSS', sum_np:'Normalized power', sum_if:'Intensity factor', sum_avgp:'Avg power', sum_avgh:'Avg heart rate',
+    kcal_h:'kcal/h (avg)', zoom_on:'zoom · last {n} min', l_zoomMin:'Chart zoom window (min)', sum_tss:'TSS', sum_np:'Normalized power', sum_if:'Intensity factor', sum_avgp:'Avg power', sum_avgh:'Avg heart rate',
     sum_maxh:'Max heart rate', sum_cad:'Avg cadence', sum_dist:'Distance',
     sum_pz:'Time in power zones (FTP {f} W)', sum_hz:'Time in heart-rate zones (max {h} bpm)',
     sum_resume:'Resume workout', sum_done:'Done', sum_discard:'Discard',
@@ -411,7 +412,7 @@ const I18N = {
     m_resumed:'Yeniden bağlandı – antrenman devam ediyor.',
     m_reconnect_fail:'Yeniden bağlanılamadı. Antrenmana devam etmek için “Trainer bağla”ya bas.',
     sum_title:'Antrenman özeti', sum_title_rec:'Yarım kalan antrenman bulundu', sum_dur:'Süre', sum_kcal:'Kalori',
-    kcal_h:'kcal/saat (ort.)', zoom_on:'yakın · son 5 dk', sum_tss:'TSS', sum_np:'Normalize güç', sum_if:'Yoğunluk faktörü', sum_avgp:'Ort. güç', sum_avgh:'Ort. nabız',
+    kcal_h:'kcal/saat (ort.)', zoom_on:'yakın · son {n} dk', l_zoomMin:'Grafik yakın görünüm süresi (dk)', sum_tss:'TSS', sum_np:'Normalize güç', sum_if:'Yoğunluk faktörü', sum_avgp:'Ort. güç', sum_avgh:'Ort. nabız',
     sum_maxh:'Maks. nabız', sum_cad:'Ort. kadans', sum_dist:'Mesafe',
     sum_pz:'Güç bölgelerinde süre (FTP {f} W)', sum_hz:'Nabız bölgelerinde süre (maks. {h} bpm)',
     sum_resume:'Antrenmana devam et', sum_done:'Bitti', sum_discard:'Sil',
@@ -448,7 +449,7 @@ function applyLang() {
 }
 
 /* ---- persist settings ---- */
-const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead','ftp','metBpm','metVol','metMul','standW','standRpm','standDur','eff','algo','piKc','piTi','lang','maxHr'];
+const IDS = ['tHR','manW','hrMax','startP','minP','maxP','warm','intv','kp','step','dead','ftp','metBpm','metVol','metMul','standW','standRpm','standDur','eff','zoomMin','algo','piKc','piTi','lang','maxHr'];
 function save() {
   try {
     const o = Object.fromEntries(IDS.map(k => [k, $(k).value]));
@@ -1113,7 +1114,7 @@ function draw() {
   if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const zoom = !!S.zoom, WIN = (zoom ? 5 : 20) * 60, d = S.hist;
+  const zoom = !!S.zoom, WIN = (zoom ? clamp(num('zoomMin') || 5, 1, 20) : 20) * 60, d = S.hist;
   const tEnd = d.length ? Math.max(d[d.length - 1].t, 60) : 60, t0 = Math.max(0, tEnd - WIN);
   const pad = { l: 36, r: 40, t: 10, b: 14 };
   const X = t => pad.l + (t - t0) / (tEnd - t0) * (w - pad.l - pad.r);
@@ -1216,10 +1217,11 @@ function draw() {
   });
   g.restore();
   line('hr', YH, css('--hr')); line('pw', YP, css('--pw'), null, smoothedPower); line('tg', YP, css('--tg'), [6, 4]);
-  if (zoom) { g.fillStyle = css('--mute'); g.textAlign = 'right'; g.fillText(t('zoom_on'), w - pad.r - 4, pad.t + 9); }
+  if (zoom) { g.fillStyle = css('--mute'); g.textAlign = 'right'; g.fillText(t('zoom_on', { n: WIN / 60 }), w - pad.r - 4, pad.t + 9); }
 }
 window.addEventListener('resize', () => { draw(); drawWk(); });
 $('cv').style.cursor = 'pointer';
+$('zoomMin').addEventListener('change', draw);
 $('cv').onclick = () => { S.zoom = !S.zoom; draw(); };
 
 /* ---- Saving files: iOS browsers (Bluefy, Safari) ignore programmatic blob downloads, so use the share sheet + a tappable link ---- */
