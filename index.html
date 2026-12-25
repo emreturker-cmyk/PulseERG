@@ -240,9 +240,9 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
     <label><span data-i="l_warm">Warm-up (min, fixed power)</span><input type="number" id="warm" value="5" min="0" max="30"></label>
     <label><span data-i="l_intv">Adjust interval (s)</span><input type="number" id="intv" value="5" min="3" max="60"></label>
     <label><span data-i="l_zoomMin">Chart zoom window (min)</span><input type="number" id="zoomMin" value="5" min="1" max="20"></label>
-    <label><span data-i="l_algo">Heart-rate controller</span><select id="algo"><option value="pi">New (PI + model)</option><option value="classic">Classic</option></select></label>
-    <label><span data-i="l_piKc">New: gain Kc (W/bpm)</span><input type="number" id="piKc" value="2" min="0.5" max="4" step="0.1"></label>
-    <label><span data-i="l_piTi">New: integral time Ti (s)</span><input type="number" id="piTi" value="60" min="20" max="200"></label>
+    <label><span data-i="l_algo">Heart-rate controller</span><select id="algo"><option value="pi_v2" data-i="algo_v2">PI v2 (adaptive recovery)</option><option value="pi" selected data-i="algo_v1">PI v1 (original)</option><option value="classic">Classic</option></select></label>
+    <label><span data-i="l_piKc">PI: gain Kc (W/bpm)</span><input type="number" id="piKc" value="2" min="0.5" max="4" step="0.1"></label>
+    <label><span data-i="l_piTi">PI: integral time Ti (s)</span><input type="number" id="piTi" value="60" min="20" max="200"></label>
     <label><span data-i="l_kp">Gain (W/bpm)</span><input type="number" id="kp" value="1" min="0.1" max="5" step="0.1"></label>
     <label><span data-i="l_step">Max step (W)</span><input type="number" id="step" value="5" min="1" max="30"></label>
     <label><span data-i="l_dead">Dead band (± bpm)</span><input type="number" id="dead" value="1" min="0" max="10"></label>
@@ -259,6 +259,8 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
 <div class="sec" data-i="s_conn">Connections</div>
 <div class="panel" id="conn">
   <div class="crow"><button id="bTr" data-i="b_tr">Connect trainer</button><span class="conn"><span class="dot" id="dTr"></span><span id="nTr">not connected</span></span></div>
+  <div class="crow"><button id="bCad" data-i="b_cad">Connect cadence sensor</button><span class="conn"><span class="dot" id="dCad"></span><span id="nCad">not connected</span></span></div>
+  <div class="zinfo" id="cadSource"></div>
   <div class="crow"><button id="bHr" data-i="b_hr">Connect heart-rate strap</button><span class="conn"><span class="dot" id="dHr"></span><span id="nHr">not connected</span></span></div>
 </div>
 
@@ -321,7 +323,7 @@ const I18N = {
     s_chart:'Chart', lg_hr:'heart rate', lg_hr_target:'target HR ±5 bpm', lg_pw:'power', lg_tg:'target power', b_fit:'Download FIT', b_csv:'Download CSV',
     s_settings:'Settings', l_lang:'Language', l_hrMax:'Safety heart-rate limit (bpm)', l_startP:'Start power (W)',
     l_minP:'Min power (W)', l_maxP:'Max power (W)', l_warm:'Warm-up (min, fixed power)', l_intv:'Adjust interval (s)',
-    l_algo:'Heart-rate controller', l_piKc:'New: gain Kc (W/bpm)', l_piTi:'New: integral time Ti (s)', l_kp:'Classic: gain (W/bpm)', l_step:'Classic: max step (W)', l_dead:'Classic: dead band (± bpm)', l_standW:'Stand-up power (W)',
+    algo_v2:'PI v2 (adaptive recovery)', algo_v1:'PI v1 (original)', b_cad:'Connect cadence sensor', cad_source:'Cadence source: {s}', cad_sensor:'Cadence sensor', cad_trainer:'Trainer', cad_none:'No current data', m_cad_fail:'Cadence sensor connection failed: {e}', l_algo:'Heart-rate controller', l_piKc:'PI: gain Kc (W/bpm)', l_piTi:'PI: integral time Ti (s)', l_kp:'Classic: gain (W/bpm)', l_step:'Classic: max step (W)', l_dead:'Classic: dead band (± bpm)', l_standW:'Stand-up power (W)',
     l_standRpm:'Stand-up cadence (rpm)', l_standDur:'Auto return (s, 0 = manual)', l_eff:'Calorie efficiency (%)',
     s_conn:'Connections', b_tr:'Connect trainer', b_hr:'Connect heart-rate strap', c_off:'not connected',
     c_lost:'connection lost', hr_strap:'Heart-rate strap',
@@ -381,7 +383,7 @@ const I18N = {
     s_chart:'Grafik', lg_hr:'nabız', lg_hr_target:'hedef nabız ±5 bpm', lg_pw:'güç', lg_tg:'hedef güç', b_fit:'FIT indir', b_csv:'CSV indir',
     s_settings:'Ayarlar', l_lang:'Dil', l_hrMax:'Güvenlik üst sınırı (bpm)', l_startP:'Başlangıç gücü (W)',
     l_minP:'Min güç (W)', l_maxP:'Max güç (W)', l_warm:'Isınma (dk, güç sabit)', l_intv:'Ayar aralığı (sn)',
-    l_algo:'Nabız kontrolcüsü', l_piKc:'Yeni: kazanç Kc (W/bpm)', l_piTi:'Yeni: integral süresi Ti (sn)', l_kp:'Klasik: kazanç (W/bpm)', l_step:'Klasik: maks. adım (W)', l_dead:'Klasik: ölü bölge (± bpm)', l_standW:'Ayağa kalkma gücü (W)',
+    algo_v2:'PI v2 (uyarlamalı toparlanma)', algo_v1:'PI v1 (orijinal)', b_cad:'Kadans sensörü bağla', cad_source:'Kadans kaynağı: {s}', cad_sensor:'Kadans sensörü', cad_trainer:'Trainer', cad_none:'Güncel veri yok', m_cad_fail:'Kadans sensörü bağlanamadı: {e}', l_algo:'Nabız kontrolcüsü', l_piKc:'PI: kazanç Kc (W/bpm)', l_piTi:'PI: integral süresi Ti (sn)', l_kp:'Klasik: kazanç (W/bpm)', l_step:'Klasik: maks. adım (W)', l_dead:'Klasik: ölü bölge (± bpm)', l_standW:'Ayağa kalkma gücü (W)',
     l_standRpm:'Ayağa kalkma kadansı (rpm)', l_standDur:'Otomatik dönüş (sn, 0 = elle)', l_eff:'Kalori için verimlilik (%)',
     s_conn:'Bağlantılar', b_tr:'Trainer bağla', b_hr:'Nabız bandı bağla', c_off:'bağlı değil',
     c_lost:'bağlantı koptu', hr_strap:'Nabız bandı',
@@ -532,7 +534,7 @@ function onBike(e) {
   const dv = e.target.value; let o = 2; const f = dv.getUint16(0, true);
   if (!(f & 1))  { S.sp = dv.getUint16(o, true) / 100; o += 2; }
   if (f & 2)     o += 2;
-  if (f & 4)     { S.cad = dv.getUint16(o, true) / 2; o += 2; }
+  if (f & 4)     { S.trCad = dv.getUint16(o, true) / 2; S.trCadTs = Date.now(); selectCadence(); o += 2; }
   if (f & 8)     o += 2;
   if (f & 16)    o += 3;
   if (f & 32)    o += 2;
@@ -576,20 +578,20 @@ async function attachTrainer(dev) {
   setConn('Tr', 'on', dev.name || 'Trainer');
 }
 function onTrDisc() {
-  S.cp = null; S.trDev = null; setConn('Tr', 'lost');
+  S.cp = null; S.trDev = null; S.trCadTs = 0; selectCadence(); setConn('Tr', 'lost');
   if (S.running) { S.autoResume = true; msg(t('m_tr_lost'), true); }
   stopSession(true);                                   // keeps the data (autosaved), pauses the clock
   reconnect('Tr');
 }
 async function reconnect(k) {
-  const dev = k === 'Tr' ? S.trLast : S.hrLast;
+  const dev = k === 'Tr' ? S.trLast : k === 'Cad' ? S.cadLast : S.hrLast;
   if (!dev || S['rc' + k]) return;
   S['rc' + k] = true; setConn(k, 'retry');
   for (let i = 0; i < RC.tries && S['rc' + k]; i++) {
     await sleep(i < 5 ? RC.fast : RC.slow);
     if (!S['rc' + k]) return;                          // the user connected manually in the meantime
     try {
-      await (k === 'Tr' ? attachTrainer(dev) : attachHr(dev));
+      await (k === 'Tr' ? attachTrainer(dev) : k === 'Cad' ? attachCadence(dev) : attachHr(dev));
       S['rc' + k] = false;
       if (k === 'Tr') await resumeAfterReconnect();
       return;
@@ -648,12 +650,71 @@ $('bHr').onclick = async () => {
 };
 function setConn(k, st, name) { S['c' + k] = { st, name }; connUI(); }
 function connUI() {
-  ['Tr', 'Hr'].forEach(k => {
+  ['Tr', 'Hr', 'Cad'].forEach(k => {
     const c = S['c' + k] || { st: 'off' };
     $('d' + k).classList.toggle('on', c.st === 'on');
     $('n' + k).textContent = c.st === 'on' ? c.name : t(c.st === 'lost' ? 'c_lost' : c.st === 'retry' ? 'c_retry' : 'c_off');
   });
 }
+
+/* ---- Optional Bluetooth CSC cadence sensor; trainer is the fallback ---- */
+function selectCadence(now = Date.now()) {
+  const sensor = S.cadDev && S.sensorCad != null && now - S.cadTs <= 5000;
+  const trainer = S.trCadTs && now - S.trCadTs <= 5000;
+  S.cad = sensor ? S.sensorCad : trainer ? S.trCad : null;
+  S.cadSource = sensor ? 'sensor' : trainer ? 'trainer' : 'none';
+  $('cadSource').textContent = t('cad_source', { s: t(sensor ? 'cad_sensor' : trainer ? 'cad_trainer' : 'cad_none') });
+}
+function onCadence(e) {
+  const dv = e.target.value, now = Date.now();
+  if (dv.byteLength < 1) return;
+  const flags = dv.getUint8(0), o = 1 + ((flags & 1) ? 6 : 0);
+  if (!(flags & 2) || dv.byteLength < o + 4) return;
+  const rev = dv.getUint16(o, true), time = dv.getUint16(o + 2, true), prev = S.cadSample;
+  S.cadSample = { rev, time, at: now };
+  if (!prev || now - prev.at > 5000) { S.sensorCad = null; selectCadence(now); return; }
+  const dr = (rev - prev.rev + 65536) % 65536, dt = (time - prev.time + 65536) % 65536;
+  if (dr && dt) {
+    const rpm = dr * 60 * 1024 / dt;
+    if (rpm <= 250) { S.sensorCad = rpm; S.cadTs = now; S.cadMoveTs = now; }
+    else { S.sensorCad = null; }
+  } else if (!dr && !dt) {
+    if (S.cadMoveTs && now - S.cadMoveTs >= 3000) S.sensorCad = 0;
+    if (S.sensorCad != null) S.cadTs = now;
+  } else { S.sensorCad = null; }
+  selectCadence(now); render();
+}
+async function attachCadence(dev) {
+  const srv = await dev.gatt.connect();
+  const svc = await srv.getPrimaryService('cycling_speed_and_cadence');
+  const feature = await svc.getCharacteristic('csc_feature');
+  if (!((await feature.readValue()).getUint16(0, true) & 2)) throw new Error(LANG === 'tr' ? 'Sensör kadans desteklemiyor' : 'Sensor does not support cadence');
+  const ch = await svc.getCharacteristic('csc_measurement');
+  S.cadSample = null; S.sensorCad = null; S.cadTs = 0; S.cadMoveTs = 0;
+  await ch.startNotifications(); ch.addEventListener('characteristicvaluechanged', onCadence);
+  S.cadCh = ch;
+  S.cadDev = S.cadLast = dev;
+  if (!HOOKED.has(dev)) { HOOKED.add(dev); dev.addEventListener('gattserverdisconnected', onCadDisc); }
+  setConn('Cad', 'on', dev.name || t('cad_sensor'));
+  selectCadence();
+}
+function onCadDisc() {
+  S.cadCh?.removeEventListener('characteristicvaluechanged', onCadence); S.cadCh = null;
+  S.cadDev = null; S.sensorCad = null; S.cadSample = null;
+  selectCadence(); render(); setConn('Cad', 'lost'); reconnect('Cad');
+}
+$('bCad').onclick = async () => {
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['cycling_speed_and_cadence'] }] });
+    S.rcCad = false;
+    if (S.cadDev && S.cadDev !== dev) {
+      S.cadCh?.removeEventListener('characteristicvaluechanged', onCadence); S.cadCh = null;
+      const old = S.cadDev; old.removeEventListener('gattserverdisconnected', onCadDisc); HOOKED.delete(old);
+      old.gatt.disconnect(); S.cadDev = null;
+    }
+    await attachCadence(dev);
+  } catch (e) { msg(t('m_cad_fail', { e: e.message }), true); }
+};
 
 /* ---- ZWO file ---- */
 function parseZwo(text) {
@@ -877,6 +938,7 @@ function setMode(m) {
 /* ---- New heart-rate controller: PI with delay compensation ---- */
 // Rough rider model from a test ride: 1 W = 0.56 bpm, 20 s delay, 40 s time constant.
 const HRM = { K: 0.56, delay: 20, tau: 40, boost: 0.5, boostS: 35, holdS: 120, floor: 0.85, floorS: 180 };
+const usePIv2 = () => $('algo').value === 'pi_v2';
 const usePI = () => $('algo').value !== 'classic';
 const ema = dt => 1 - Math.exp(-dt / HRM.tau);
 function modelReset(w) { S.mdl = { m: w, md: w, last: Date.now(), h: [[Date.now(), w]] }; }
@@ -891,7 +953,7 @@ function modelTick(now) {         // runs every second in every mode, so power h
 }
 function piInit(p, now) {
   const T = num('tHR');
-  S.pi = { I: p, out: p, T, seen: T, seenAt: now, r: T, boost: 0, boostUntil: 0, holdUntil: 0, floor: 0, floorUntil: 0, slowUntil: 0, last: now };
+  S.pi = { I: p, out: p, T, seen: T, seenAt: now, r: T, boost: 0, boostUntil: 0, holdUntil: 0, floor: 0, floorUntil: 0, slowUntil: 0, recoveryUntil: 0, stableSince: 0, last: now };
 }
 function piControl(now) {
   if (!S.pi) piInit(S.target, now);
@@ -907,26 +969,38 @@ function piControl(now) {
   if (T !== P.T && now - P.seenAt >= 2000) {       // target changed and the taps have stopped: move power at once
     const d = T - P.T;
     P.T = T;
-    P.I = clamp(P.I + d / HRM.K, lo, hi);
+    // v2 scales downward feed-forward when HR is already below the new target.
+    const fraction = usePIv2() && d < 0 ? clamp((hr - T) / -d, 0, 1) : 1;
+    P.I = clamp(P.I + fraction * d / HRM.K, lo, hi);
     if (P.floor) P.floor = Math.max(0, P.floor + d / HRM.K);
-    P.boost = HRM.boost * d;
+    P.boost = HRM.boost * d * fraction;
     P.boostUntil = now + HRM.boostS * 1000;
-    P.holdUntil = now + HRM.holdS * 1000;
+    P.holdUntil = now + (usePIv2() ? 45000 : HRM.holdS * 1000);
+    P.stableSince = 0;
+    if (usePIv2()) { P.floor = 0; P.floorUntil = 0; P.recoveryUntil = 0; }
   }
   const boost = now < P.boostUntil ? P.boost : 0;
   P.r += (P.T + boost - P.r) * ema(dt);            // heart rate the model expects on the way to the new target
   const e = P.r - (hr + HRM.K * (S.mdl.m - S.mdl.md));
+  if (usePIv2() && now < P.holdUntil && Math.abs(P.T - hr) <= 2 && Math.abs(hrTrend(now)) < 0.1) {
+    P.stableSince ||= now;
+    if (now - P.stableSince >= 10000) P.holdUntil = now;
+  } else P.stableSince = 0;
+  const recovering = usePIv2() && now < P.recoveryUntil;
+  // Let the temporary floor fade independently of integral learning.
+  if (usePIv2() && now < P.floorUntil) P.floor = P.floorStart * clamp((P.floorUntil - now) / 60000, 0, 1);
   const floored = now < P.floorUntil;
   if (!floored) P.floor = 0;
   const raw = P.I + Kc * e + boost / HRM.K;
-  if (!floored && now >= P.holdUntil && !(raw >= hi && e > 0) && !(raw <= lo && e < 0))
-    P.I = clamp(P.I + Kc * e * dt / Ti, lo, hi);
+  if ((!floored || usePIv2()) && now >= P.holdUntil && !(raw >= hi && e > 0) && !(raw <= lo && e < 0))
+    P.I = clamp(P.I + Kc * e * dt / Ti * (recovering ? 0.35 : 1), lo, hi);
   const want = clamp(Math.max(raw, floored ? P.floor : 0), lo, hi);
   const slew = (now < P.slowUntil ? 1 : 2) * dt;
   P.out = clamp(P.out + clamp(want - P.out, -slew, slew), lo, hi);
   const next = Math.round(P.out);
   S.hrBase = P.I;
-  S.hrDecision = { correction_w: Kc * e, desired_power_w: want, next_power_w: next };
+  S.hrDecision = { correction_w: Kc * e, desired_power_w: want, next_power_w: next,
+    pi_hr_bpm: hr, pi_compensation_bpm: HRM.K * (S.mdl.m - S.mdl.md), pi_error_bpm: e };
   if (next !== S.target) setPower(next);
   msg(t('m_ctl', { h: Math.round(hr), t: T, p: next }));
 }
@@ -1033,7 +1107,8 @@ const HR_CSV_FIELDS = ['mode', 'target_hr_bpm', 'stand_active', 'metronome_activ
   'hr_base_w', 'hr_signal_age_s', 'control_state', 'control_ran', 'correction_w', 'desired_power_w', 'next_power_w',
   'learn_wait_s', 'gain_w_bpm', 'max_step_w', 'dead_band_bpm', 'adjust_interval_s',
   'min_power_w', 'max_power_w', 'safety_hr_bpm', 'warmup_min', 'hr_learning_hold',
-  'algorithm', 'pi_integrator_w', 'pi_reference_bpm', 'pi_gain_w_bpm', 'pi_ti_s'];
+  'algorithm', 'pi_integrator_w', 'pi_reference_bpm', 'pi_gain_w_bpm', 'pi_ti_s', 'pi_hr_bpm', 'pi_compensation_bpm', 'pi_error_bpm',
+  'pi_floor_w', 'pi_floor_remaining_s', 'pi_hold_remaining_s', 'pi_recovery_remaining_s', 'cadence_source'];
 function hrDiagnostics(now) {
   const hr = avgHR(now), age = S.hrTs ? Math.max(0, (now - S.hrTs) / 1000) : null;
   const valid = hr != null && age != null && age <= 10;
@@ -1061,11 +1136,19 @@ function hrDiagnostics(now) {
     safety_hr_bpm: num('hrMax'), warmup_min: num('warm'),
     hr_learning_hold: auto && now < S.hrLearnAfter ? S.hrLearnHoldReason ?? null : null,
     algorithm: auto ? $('algo').value : null, pi_integrator_w: round(auto && usePI() ? S.pi?.I : null),
-    pi_reference_bpm: round(auto && usePI() ? S.pi?.r : null), pi_gain_w_bpm: num('piKc'), pi_ti_s: num('piTi')
+    pi_reference_bpm: round(auto && usePI() ? S.pi?.r : null), pi_gain_w_bpm: num('piKc'), pi_ti_s: num('piTi'),
+    pi_hr_bpm: round(S.hrDecision?.pi_hr_bpm), pi_compensation_bpm: round(S.hrDecision?.pi_compensation_bpm),
+    pi_error_bpm: round(S.hrDecision?.pi_error_bpm),
+    pi_floor_w: auto && usePI() ? round(S.pi?.floor ?? 0) : null,
+    pi_floor_remaining_s: auto && usePI() ? round(Math.max(0, ((S.pi?.floorUntil ?? 0) - now) / 1000)) : null,
+    pi_hold_remaining_s: auto && usePI() ? round(Math.max(0, ((S.pi?.holdUntil ?? 0) - now) / 1000)) : null,
+    pi_recovery_remaining_s: auto && usePI() ? round(Math.max(0, ((S.pi?.recoveryUntil ?? 0) - now) / 1000)) : null,
+    cadence_source: S.cadSource ?? 'none'
   };
 }
 
 setInterval(() => {
+  selectCadence(); render();
   const now = Date.now(), dt = (now - S.lastTick) / 1000; S.lastTick = now;
   if (S.running) {
     S.el += dt;
@@ -1081,7 +1164,7 @@ setInterval(() => {
         if (S.target > lo) setPower(lo);
         S.lastCtl = now;
         holdHrLearning(now, 'hr_limit');
-        if (S.pi) { S.pi.out = lo; S.pi.floor = 0; S.pi.floorUntil = 0; S.pi.boostUntil = 0; S.pi.last = now; S.pi.slowUntil = now + 30000; }
+        if (S.pi) { S.pi.out = lo; S.pi.floor = 0; S.pi.floorUntil = 0; S.pi.boostUntil = 0; S.pi.recoveryUntil = 0; S.pi.last = now; S.pi.slowUntil = now + 30000; }
         msg(t('m_hr_limit'), true);
       } else if (S.el < num('warm') * 60) {
         msg(t('m_warm', { s: Math.ceil(num('warm') * 60 - S.el) }));
@@ -1538,7 +1621,12 @@ function endStand(applyPower) {
     else if (S.mode === 'zwo' && S.z) { S.lastZw = null; S.zi = -1; zwoApply(); }
     else if (S.mode === 'auto' && usePI() && S.pi && !hrLimitReached()) {
       const now = Date.now(), P = S.pi, [lo, hi] = hrPowerBounds();
-      P.floor = HRM.floor * st.prev; P.floorUntil = now + HRM.floorS * 1000;
+      P.floor = HRM.floor * st.prev; P.floorUntil = now + (usePIv2() ? 60000 : HRM.floorS * 1000);
+      if (usePIv2()) {
+        P.floorStart = P.floor; P.recoveryUntil = now + 90000;
+        P.holdUntil = now + 20000; P.stableSince = 0;
+        P.boostUntil = 0;
+      }
       P.out = clamp(P.floor, lo, hi); P.last = now;
       setPower(P.out);
     }
@@ -1682,7 +1770,10 @@ FOLDS.forEach(k => $(k).addEventListener('toggle', () => {
   draw(); drawWk();
 }));
 $('lang').value = LANG;
-$('algo').addEventListener('change', () => { S.pi = null; });
+$('algo').addEventListener('change', () => {
+  S.pi = null;
+  if (S.running && S.mode === 'auto') { S.hrBase = S.stand ? S.stand.prev : S.target; S.lastCtl = Date.now(); holdHrLearning(Date.now(), 'controller_change'); }
+});
 $('lang').addEventListener('change', () => { LANG = $('lang').value === 'tr' ? 'tr' : 'en'; save(); applyLang(); });
 applyLang();
 draw();
