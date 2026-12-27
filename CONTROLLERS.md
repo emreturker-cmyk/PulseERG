@@ -4,6 +4,32 @@ Ayarlar → Nabız kontrolcüsü üzerinden sürüm seçilir. Seçim cihazda sak
 Mevcut `pi` seçimi PI v1 olarak korunur; PI v2 için `pi_v2` seçilir.
 İlk açılışta PI v1 seçilidir. Klasik kontrolcü de listede kalır.
 
+## PI v3.0.0 — eğilime göre toparlanma
+
+Ayarlar → Nabız kontrolcüsü → **PI v3 (eğilime göre toparlanma)** ile seçilir.
+Önceden kayıtlı seçim otomatik değiştirilmez. V1/V2 ayrı seçenekler olarak
+korunur. V3 henüz gerçek sürüşle doğrulanmamış bir geliştirme sürümüdür.
+
+V2'nin hedef değişimi koruması, model ve PI kazançları korunur. Ayağa kalkma
+sonrasında 20 sn beklemenin ardından, nabız belirgin biçimde düşerken ve
+model de gecikmiş düşüş gösterirken negatif integral öğrenmesi durdurulur.
+Oransal güç azaltımı devam eder. Nabız hedefin altındaysa pozitif integral
+tam hızda öğrenir; diğer toparlanma durumlarında %35 hız kullanılır.
+
+Güvenilir eğilimle nabız ±2 bpm içinde ve |eğilim|<0,1 bpm/sn koşulunda
+10 sn kalırsa toparlanma erken biter; ilk 20 sn bekleme korunur. En geç
+180 sn'de normal PI'ye döner. Yetersiz eğilim geçmişi kararlılık sayılmaz.
+V2'nin güç tabanı eğrisi ilk V3 deneyi için korunmuştur.
+
+CSV'de `pi_revision`, model/toparlanma ayarları, `pi_recovery_phase`,
+`pi_recovery_reason`, `pi_integral_reason`, `pi_integral_delta_w` ve
+sınırlama alanları bulunur. Bu bilgiler kayıt anında alınır.
+Otomatik kayıt, artan tanılama alanlarını kompakt biçimde saklar ve önceki
+oturum biçimini okumaya devam eder.
+
+Kalıcı kararlar ve sonraki sürüş kontrol listesi: [CONTROLLER_HISTORY.md](CONTROLLER_HISTORY.md).
+Geliştirme sırasında önce [AGENTS.md](AGENTS.md) okunmalıdır.
+
 ## PI v2 — uyarlamalı toparlanma
 
 PI v1 ile aynı Kc, Ti ve gecikme modelini kullanır. Kadans, güç kontrolüne

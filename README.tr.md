@@ -37,6 +37,15 @@ Tek bir HTML dosyasıdır: kurulum, hesap veya sunucu gerekmez. Verilerin cihaz�
 
 ## Nabıza göre mod nasıl çalışır
 
+**Kontrolcü sürümleri:** Ayarlar → Nabız kontrolcüsü bölümünde V1, V2 ve
+**PI v3 (eğilime göre toparlanma)** seçilebilir. V3.0.0, ayağa kalkma sonrası
+gereksiz integral azaltımını sınırlamak için hazırlanmıştır; gerçek sürüş
+doğrulaması bekleniyor. Kayıtlı seçiminiz korunur; V3 kullanmak için elle seçin.
+Ayrıntılar: [kontrolcüler](CONTROLLERS.md), [sürüm günlüğü](CONTROLLER_HISTORY.md).
+
+Aşağıdaki ayar aralığı/ölü bölge adımları klasik kontrolcüye aittir; PI
+sürümleri gecikme telafili kontrolü her saniye çalıştırır.
+
 1. **Isınma:** ısınma süresince güç *Başlangıç gücü*nde sabit kalır.
 2. Her *Ayar aralığı* saniyede bir, son 8 saniyenin ortalama nabzı hedefle karşılaştırılır.
 3. *Ölü bölge* dışındaysan güç `kazanç × hata` (bpm başına W) kadar değişir; *Maks. adım* ile sınırlıdır ve *Min*–*Max güç* arasında kalır.

@@ -1,0 +1,2429 @@
+[
+  {
+    "file": "workout-2026-12-24-19-45.csv",
+    "algorithm": [
+      "pi"
+    ],
+    "settings": {
+      "pi_gain_w_bpm": [
+        "2"
+      ],
+      "pi_ti_s": [
+        "60"
+      ],
+      "min_power_w": [
+        "60"
+      ],
+      "max_power_w": [
+        "250"
+      ],
+      "safety_hr_bpm": [
+        "170"
+      ]
+    },
+    "v3_settings": {
+      "pi_revision": [
+        ""
+      ],
+      "pi_model_gain_bpm_w": [
+        ""
+      ],
+      "pi_model_delay_s": [
+        ""
+      ],
+      "pi_model_tau_s": [
+        ""
+      ],
+      "pi_recovery_hold_s": [
+        ""
+      ],
+      "pi_recovery_timeout_s": [
+        ""
+      ],
+      "pi_recovery_slow_rate": [
+        ""
+      ],
+      "pi_recovery_band_bpm": [
+        ""
+      ],
+      "pi_recovery_trend_limit_bpm_s": [
+        ""
+      ],
+      "pi_recovery_stable_s": [
+        ""
+      ],
+      "pi_recovery_floor_s": [
+        ""
+      ]
+    },
+    "end_s": 4251.0,
+    "max_hr_signal_age_s": 1.616,
+    "max_measured_hr": 163.0,
+    "all_auto_seated": {
+      "seconds": 3835.0,
+      "mae_bpm": 3.54,
+      "bias_bpm": 0.76,
+      "below_target_bpm_s": 5330.0,
+      "above_target_bpm_s": 8227.0,
+      "within_2_pct": 52.2,
+      "within_3_pct": 68.5,
+      "min_hr": 114.0,
+      "max_hr": 163.0,
+      "mean_target_w": 119.6
+    },
+    "stable_140_after_180_s": {
+      "seconds": 1596.0,
+      "mae_bpm": 2.26,
+      "bias_bpm": 0.61,
+      "below_target_bpm_s": 1321.0,
+      "above_target_bpm_s": 2289.0,
+      "within_2_pct": 55.6,
+      "within_3_pct": 80.3,
+      "min_hr": 134.0,
+      "max_hr": 148.0,
+      "mean_target_w": 125.9
+    },
+    "initial_140_common_180_700_s": {
+      "seconds": 520.0,
+      "mae_bpm": 1.76,
+      "bias_bpm": 0.75,
+      "below_target_bpm_s": 262.0,
+      "above_target_bpm_s": 653.0,
+      "within_2_pct": 70.8,
+      "within_3_pct": 96.2,
+      "min_hr": 136.0,
+      "max_hr": 144.0,
+      "mean_target_w": 126.7
+    },
+    "returns": [
+      {
+        "time_s": 1411.0,
+        "target_bpm": 140.0,
+        "available_s": 645.0,
+        "start_hr": 162.0,
+        "start_integrator_w": 123.181,
+        "settle_2_for_30_s": 338.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 7.79,
+          "bias_bpm": 4.07,
+          "below_target_bpm_s": 335.0,
+          "above_target_bpm_s": 1068.0,
+          "within_2_pct": 16.1,
+          "within_3_pct": 24.4,
+          "min_hr": 135.0,
+          "max_hr": 163.0,
+          "mean_target_w": 120.5
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 11.91,
+          "bias_bpm": 11.82,
+          "below_target_bpm_s": 4.0,
+          "above_target_bpm_s": 1068.0,
+          "within_2_pct": 18.9,
+          "within_3_pct": 21.1,
+          "min_hr": 139.0,
+          "max_hr": 163.0,
+          "mean_target_w": 112.4
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 6.5,
+          "bias_bpm": 2.4,
+          "below_target_bpm_s": 493.0,
+          "above_target_bpm_s": 1068.0,
+          "within_2_pct": 27.1,
+          "within_3_pct": 37.1,
+          "min_hr": 135.0,
+          "max_hr": 163.0,
+          "mean_target_w": 123.0
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 3.26,
+          "bias_bpm": -3.26,
+          "below_target_bpm_s": 489.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 32.0,
+          "within_3_pct": 46.7,
+          "min_hr": 135.0,
+          "max_hr": 139.0,
+          "mean_target_w": 129.3
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 162.0,
+            "target_power_w": 107.0,
+            "pi_integrator_w": 123.181,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 160.0,
+            "target_power_w": 107.0,
+            "pi_integrator_w": 123.181,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 145.0,
+            "target_power_w": 117.0,
+            "pi_integrator_w": 123.181,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 139.0,
+            "target_power_w": 125.0,
+            "pi_integrator_w": 123.181,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 136.0,
+            "target_power_w": 128.0,
+            "pi_integrator_w": 123.181,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 136.0,
+            "target_power_w": 130.0,
+            "pi_integrator_w": 123.298,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "240": {
+            "heart_rate": 138.0,
+            "target_power_w": 131.0,
+            "pi_integrator_w": 127.944,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "stand_duration_s": 63.0,
+        "pre_stand": {
+          "seconds": 60.0,
+          "mae_bpm": 1.18,
+          "bias_bpm": -0.05,
+          "below_target_bpm_s": 37.0,
+          "above_target_bpm_s": 34.0,
+          "within_2_pct": 90.0,
+          "within_3_pct": 100.0,
+          "min_hr": 137.0,
+          "max_hr": 142.0,
+          "mean_target_w": 122.8
+        }
+      },
+      {
+        "time_s": 2120.0,
+        "target_bpm": 140.0,
+        "available_s": 237.0,
+        "start_hr": 161.0,
+        "start_integrator_w": 137.094,
+        "settle_2_for_30_s": 67.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 5.11,
+          "bias_bpm": 4.1,
+          "below_target_bpm_s": 91.0,
+          "above_target_bpm_s": 829.0,
+          "within_2_pct": 62.8,
+          "within_3_pct": 64.4,
+          "min_hr": 138.0,
+          "max_hr": 161.0,
+          "mean_target_w": 132.5
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 9.16,
+          "bias_bpm": 9.16,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 824.0,
+          "within_2_pct": 25.6,
+          "within_3_pct": 28.9,
+          "min_hr": 141.0,
+          "max_hr": 161.0,
+          "mean_target_w": 127.2
+        },
+        "first_240": {
+          "seconds": 237.0,
+          "mae_bpm": 4.08,
+          "bias_bpm": 3.02,
+          "below_target_bpm_s": 125.0,
+          "above_target_bpm_s": 841.0,
+          "within_2_pct": 71.7,
+          "within_3_pct": 73.0,
+          "min_hr": 138.0,
+          "max_hr": 161.0,
+          "mean_target_w": 133.9
+        },
+        "late_90_240": {
+          "seconds": 147.0,
+          "mae_bpm": 0.97,
+          "bias_bpm": -0.73,
+          "below_target_bpm_s": 125.0,
+          "above_target_bpm_s": 17.0,
+          "within_2_pct": 100.0,
+          "within_3_pct": 100.0,
+          "min_hr": 138.0,
+          "max_hr": 141.0,
+          "mean_target_w": 138.1
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 161.0,
+            "target_power_w": 117.0,
+            "pi_integrator_w": 137.094,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 156.0,
+            "target_power_w": 123.0,
+            "pi_integrator_w": 137.094,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 145.0,
+            "target_power_w": 130.0,
+            "pi_integrator_w": 137.094,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 141.0,
+            "target_power_w": 135.0,
+            "pi_integrator_w": 137.094,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 140.0,
+            "target_power_w": 137.0,
+            "pi_integrator_w": 137.094,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 138.0,
+            "target_power_w": 140.0,
+            "pi_integrator_w": 137.145,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "stand_duration_s": 64.0,
+        "pre_stand": {
+          "seconds": 60.0,
+          "mae_bpm": 0.57,
+          "bias_bpm": -0.13,
+          "below_target_bpm_s": 21.0,
+          "above_target_bpm_s": 13.0,
+          "within_2_pct": 100.0,
+          "within_3_pct": 100.0,
+          "min_hr": 138.0,
+          "max_hr": 141.0,
+          "mean_target_w": 137.7
+        }
+      },
+      {
+        "time_s": 2838.0,
+        "target_bpm": 140.0,
+        "available_s": 2.0,
+        "start_hr": 160.0,
+        "start_integrator_w": 131.087,
+        "settle_2_for_30_s": null,
+        "first_180": {
+          "seconds": 2.0,
+          "mae_bpm": 20.0,
+          "bias_bpm": 20.0,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 40.0,
+          "within_2_pct": 0.0,
+          "within_3_pct": 0.0,
+          "min_hr": 160.0,
+          "max_hr": 160.0,
+          "mean_target_w": 108.0
+        },
+        "first_90": {
+          "seconds": 2.0,
+          "mae_bpm": 20.0,
+          "bias_bpm": 20.0,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 40.0,
+          "within_2_pct": 0.0,
+          "within_3_pct": 0.0,
+          "min_hr": 160.0,
+          "max_hr": 160.0,
+          "mean_target_w": 108.0
+        },
+        "first_240": {
+          "seconds": 2.0,
+          "mae_bpm": 20.0,
+          "bias_bpm": 20.0,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 40.0,
+          "within_2_pct": 0.0,
+          "within_3_pct": 0.0,
+          "min_hr": 160.0,
+          "max_hr": 160.0,
+          "mean_target_w": 108.0
+        },
+        "late_90_240": null,
+        "samples": {
+          "0": {
+            "heart_rate": 160.0,
+            "target_power_w": 108.0,
+            "pi_integrator_w": 131.087,
+            "pi_reference_bpm": 139.982,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "stand_duration_s": 63.0,
+        "pre_stand": {
+          "seconds": 60.0,
+          "mae_bpm": 2.43,
+          "bias_bpm": 2.43,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 146.0,
+          "within_2_pct": 41.7,
+          "within_3_pct": 100.0,
+          "min_hr": 140.0,
+          "max_hr": 143.0,
+          "mean_target_w": 129.3
+        }
+      },
+      {
+        "time_s": 3587.0,
+        "target_bpm": 140.0,
+        "available_s": 371.0,
+        "start_hr": 163.0,
+        "start_integrator_w": 115.331,
+        "settle_2_for_30_s": 69.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 7.57,
+          "bias_bpm": 3.15,
+          "below_target_bpm_s": 398.0,
+          "above_target_bpm_s": 965.0,
+          "within_2_pct": 22.8,
+          "within_3_pct": 31.7,
+          "min_hr": 134.0,
+          "max_hr": 163.0,
+          "mean_target_w": 114.1
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 10.77,
+          "bias_bpm": 10.68,
+          "below_target_bpm_s": 4.0,
+          "above_target_bpm_s": 965.0,
+          "within_2_pct": 23.3,
+          "within_3_pct": 32.2,
+          "min_hr": 139.0,
+          "max_hr": 163.0,
+          "mean_target_w": 106.1
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 6.47,
+          "bias_bpm": 1.68,
+          "below_target_bpm_s": 575.0,
+          "above_target_bpm_s": 979.0,
+          "within_2_pct": 25.4,
+          "within_3_pct": 35.8,
+          "min_hr": 134.0,
+          "max_hr": 163.0,
+          "mean_target_w": 116.6
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 3.9,
+          "bias_bpm": -3.71,
+          "below_target_bpm_s": 571.0,
+          "above_target_bpm_s": 14.0,
+          "within_2_pct": 26.7,
+          "within_3_pct": 38.0,
+          "min_hr": 134.0,
+          "max_hr": 143.0,
+          "mean_target_w": 122.9
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 163.0,
+            "target_power_w": 97.0,
+            "pi_integrator_w": 115.331,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 160.0,
+            "target_power_w": 102.0,
+            "pi_integrator_w": 115.331,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 144.0,
+            "target_power_w": 112.0,
+            "pi_integrator_w": 115.331,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 139.0,
+            "target_power_w": 118.0,
+            "pi_integrator_w": 115.331,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 136.0,
+            "target_power_w": 121.0,
+            "pi_integrator_w": 115.331,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 134.0,
+            "target_power_w": 126.0,
+            "pi_integrator_w": 115.331,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "240": {
+            "heart_rate": 143.0,
+            "target_power_w": 117.0,
+            "pi_integrator_w": 120.359,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "stand_duration_s": 64.0,
+        "pre_stand": {
+          "seconds": 61.0,
+          "mae_bpm": 2.05,
+          "bias_bpm": 1.59,
+          "below_target_bpm_s": 14.0,
+          "above_target_bpm_s": 111.0,
+          "within_2_pct": 55.7,
+          "within_3_pct": 77.0,
+          "min_hr": 139.0,
+          "max_hr": 144.0,
+          "mean_target_w": 114.8
+        }
+      }
+    ],
+    "target_changes": [
+      {
+        "time_s": 330.0,
+        "target_bpm": 130.0,
+        "available_s": 283.0,
+        "start_hr": 120.0,
+        "start_integrator_w": 91.29,
+        "settle_2_for_30_s": 48.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 3.18,
+          "bias_bpm": -2.97,
+          "below_target_bpm_s": 554.0,
+          "above_target_bpm_s": 19.0,
+          "within_2_pct": 57.8,
+          "within_3_pct": 75.0,
+          "min_hr": 120.0,
+          "max_hr": 132.0,
+          "mean_target_w": 111.1
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 4.52,
+          "bias_bpm": -4.52,
+          "below_target_bpm_s": 407.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 42.2,
+          "within_3_pct": 50.0,
+          "min_hr": 120.0,
+          "max_hr": 130.0,
+          "mean_target_w": 110.5
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 3.0,
+          "bias_bpm": -2.7,
+          "below_target_bpm_s": 684.0,
+          "above_target_bpm_s": 35.0,
+          "within_2_pct": 57.9,
+          "within_3_pct": 78.3,
+          "min_hr": 120.0,
+          "max_hr": 133.0,
+          "mean_target_w": 111.8
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 2.08,
+          "bias_bpm": -1.61,
+          "below_target_bpm_s": 277.0,
+          "above_target_bpm_s": 35.0,
+          "within_2_pct": 67.3,
+          "within_3_pct": 95.3,
+          "min_hr": 126.0,
+          "max_hr": 133.0,
+          "mean_target_w": 112.6
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 120.0,
+            "target_power_w": 91.0,
+            "pi_integrator_w": 91.29,
+            "pi_reference_bpm": 120.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 121.0,
+            "target_power_w": 120.0,
+            "pi_integrator_w": 109.15,
+            "pi_reference_bpm": 125.689,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 129.0,
+            "target_power_w": 109.0,
+            "pi_integrator_w": 109.15,
+            "pi_reference_bpm": 129.326,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 127.0,
+            "target_power_w": 114.0,
+            "pi_integrator_w": 109.15,
+            "pi_reference_bpm": 129.683,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 127.0,
+            "target_power_w": 113.0,
+            "pi_integrator_w": 109.15,
+            "pi_reference_bpm": 129.847,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 132.0,
+            "target_power_w": 107.0,
+            "pi_integrator_w": 110.319,
+            "pi_reference_bpm": 129.966,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "240": {
+            "heart_rate": 127.0,
+            "target_power_w": 118.0,
+            "pi_integrator_w": 113.224,
+            "pi_reference_bpm": 129.992,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 120.0
+      },
+      {
+        "time_s": 613.0,
+        "target_bpm": 140.0,
+        "available_s": 735.0,
+        "start_hr": 132.0,
+        "start_integrator_w": 113.17,
+        "settle_2_for_30_s": 44.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 1.97,
+          "bias_bpm": -1.92,
+          "below_target_bpm_s": 350.0,
+          "above_target_bpm_s": 4.0,
+          "within_2_pct": 71.1,
+          "within_3_pct": 77.8,
+          "min_hr": 132.0,
+          "max_hr": 141.0,
+          "mean_target_w": 130.8
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 2.84,
+          "bias_bpm": -2.82,
+          "below_target_bpm_s": 255.0,
+          "above_target_bpm_s": 1.0,
+          "within_2_pct": 51.1,
+          "within_3_pct": 55.6,
+          "min_hr": 132.0,
+          "max_hr": 141.0,
+          "mean_target_w": 129.7
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 2.12,
+          "bias_bpm": -0.8,
+          "below_target_bpm_s": 350.0,
+          "above_target_bpm_s": 158.0,
+          "within_2_pct": 62.5,
+          "within_3_pct": 78.8,
+          "min_hr": 132.0,
+          "max_hr": 144.0,
+          "mean_target_w": 129.9
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 1.68,
+          "bias_bpm": 0.41,
+          "below_target_bpm_s": 95.0,
+          "above_target_bpm_s": 157.0,
+          "within_2_pct": 69.3,
+          "within_3_pct": 92.7,
+          "min_hr": 137.0,
+          "max_hr": 144.0,
+          "mean_target_w": 130.0
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 132.0,
+            "target_power_w": 110.0,
+            "pi_integrator_w": 113.17,
+            "pi_reference_bpm": 129.997,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 135.0,
+            "target_power_w": 135.0,
+            "pi_integrator_w": 130.97,
+            "pi_reference_bpm": 135.688,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 139.0,
+            "target_power_w": 131.0,
+            "pi_integrator_w": 130.97,
+            "pi_reference_bpm": 139.325,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 140.0,
+            "target_power_w": 130.0,
+            "pi_integrator_w": 130.97,
+            "pi_reference_bpm": 139.674,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 140.0,
+            "target_power_w": 130.0,
+            "pi_integrator_w": 130.97,
+            "pi_reference_bpm": 139.847,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 140.0,
+            "target_power_w": 132.0,
+            "pi_integrator_w": 132.29,
+            "pi_reference_bpm": 139.966,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "240": {
+            "heart_rate": 143.0,
+            "target_power_w": 125.0,
+            "pi_integrator_w": 128.526,
+            "pi_reference_bpm": 139.992,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 130.0
+      },
+      {
+        "time_s": 2357.0,
+        "target_bpm": 130.0,
+        "available_s": 213.0,
+        "start_hr": 140.0,
+        "start_integrator_w": 137.768,
+        "settle_2_for_30_s": 91.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 3.69,
+          "bias_bpm": 3.69,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 664.0,
+          "within_2_pct": 49.4,
+          "within_3_pct": 60.6,
+          "min_hr": 130.0,
+          "max_hr": 141.0,
+          "mean_target_w": 116.9
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 6.56,
+          "bias_bpm": 6.56,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 590.0,
+          "within_2_pct": 0.0,
+          "within_3_pct": 21.1,
+          "min_hr": 133.0,
+          "max_hr": 141.0,
+          "mean_target_w": 115.8
+        },
+        "first_240": {
+          "seconds": 213.0,
+          "mae_bpm": 3.4,
+          "bias_bpm": 3.4,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 724.0,
+          "within_2_pct": 54.5,
+          "within_3_pct": 66.7,
+          "min_hr": 130.0,
+          "max_hr": 141.0,
+          "mean_target_w": 116.7
+        },
+        "late_90_240": {
+          "seconds": 123.0,
+          "mae_bpm": 1.09,
+          "bias_bpm": 1.09,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 134.0,
+          "within_2_pct": 94.3,
+          "within_3_pct": 100.0,
+          "min_hr": 130.0,
+          "max_hr": 133.0,
+          "mean_target_w": 117.4
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 140.0,
+            "target_power_w": 137.0,
+            "pi_integrator_w": 137.768,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 140.0,
+            "target_power_w": 107.0,
+            "pi_integrator_w": 119.91,
+            "pi_reference_bpm": 134.311,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 135.0,
+            "target_power_w": 115.0,
+            "pi_integrator_w": 119.91,
+            "pi_reference_bpm": 130.674,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 133.0,
+            "target_power_w": 116.0,
+            "pi_integrator_w": 119.91,
+            "pi_reference_bpm": 130.317,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 131.0,
+            "target_power_w": 118.0,
+            "pi_integrator_w": 119.91,
+            "pi_reference_bpm": 130.153,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 131.0,
+            "target_power_w": 116.0,
+            "pi_integrator_w": 118.775,
+            "pi_reference_bpm": 130.034,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 140.0
+      },
+      {
+        "time_s": 2570.0,
+        "target_bpm": 140.0,
+        "available_s": 205.0,
+        "start_hr": 131.0,
+        "start_integrator_w": 117.198,
+        "settle_2_for_30_s": 37.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 2.48,
+          "bias_bpm": -1.24,
+          "below_target_bpm_s": 335.0,
+          "above_target_bpm_s": 111.0,
+          "within_2_pct": 69.4,
+          "within_3_pct": 80.0,
+          "min_hr": 131.0,
+          "max_hr": 143.0,
+          "mean_target_w": 133.7
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 3.51,
+          "bias_bpm": -3.51,
+          "below_target_bpm_s": 316.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 58.9,
+          "within_3_pct": 60.0,
+          "min_hr": 131.0,
+          "max_hr": 140.0,
+          "mean_target_w": 135.0
+        },
+        "first_240": {
+          "seconds": 205.0,
+          "mae_bpm": 2.5,
+          "bias_bpm": -0.77,
+          "below_target_bpm_s": 335.0,
+          "above_target_bpm_s": 178.0,
+          "within_2_pct": 64.9,
+          "within_3_pct": 82.4,
+          "min_hr": 131.0,
+          "max_hr": 143.0,
+          "mean_target_w": 133.0
+        },
+        "late_90_240": {
+          "seconds": 115.0,
+          "mae_bpm": 1.71,
+          "bias_bpm": 1.38,
+          "below_target_bpm_s": 19.0,
+          "above_target_bpm_s": 178.0,
+          "within_2_pct": 69.6,
+          "within_3_pct": 100.0,
+          "min_hr": 139.0,
+          "max_hr": 143.0,
+          "mean_target_w": 131.5
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 131.0,
+            "target_power_w": 116.0,
+            "pi_integrator_w": 117.198,
+            "pi_reference_bpm": 130.015,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 132.0,
+            "target_power_w": 144.0,
+            "pi_integrator_w": 135.044,
+            "pi_reference_bpm": 135.698,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 138.0,
+            "target_power_w": 136.0,
+            "pi_integrator_w": 135.044,
+            "pi_reference_bpm": 139.329,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 139.0,
+            "target_power_w": 136.0,
+            "pi_integrator_w": 135.044,
+            "pi_reference_bpm": 139.684,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 142.0,
+            "target_power_w": 132.0,
+            "pi_integrator_w": 135.044,
+            "pi_reference_bpm": 139.851,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 142.0,
+            "target_power_w": 130.0,
+            "pi_integrator_w": 132.669,
+            "pi_reference_bpm": 139.966,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 130.0
+      },
+      {
+        "time_s": 2840.0,
+        "target_bpm": 130.0,
+        "available_s": 200.0,
+        "start_hr": 160.0,
+        "start_integrator_w": 131.087,
+        "settle_2_for_30_s": 109.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 9.89,
+          "bias_bpm": 9.89,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 1781.0,
+          "within_2_pct": 39.4,
+          "within_3_pct": 42.8,
+          "min_hr": 131.0,
+          "max_hr": 160.0,
+          "mean_target_w": 102.5
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 17.43,
+          "bias_bpm": 17.43,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 1569.0,
+          "within_2_pct": 0.0,
+          "within_3_pct": 0.0,
+          "min_hr": 136.0,
+          "max_hr": 160.0,
+          "mean_target_w": 96.9
+        },
+        "first_240": {
+          "seconds": 200.0,
+          "mae_bpm": 8.97,
+          "bias_bpm": 8.97,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 1795.0,
+          "within_2_pct": 45.5,
+          "within_3_pct": 48.5,
+          "min_hr": 130.0,
+          "max_hr": 160.0,
+          "mean_target_w": 103.3
+        },
+        "late_90_240": {
+          "seconds": 110.0,
+          "mae_bpm": 2.05,
+          "bias_bpm": 2.05,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 226.0,
+          "within_2_pct": 82.7,
+          "within_3_pct": 88.2,
+          "min_hr": 130.0,
+          "max_hr": 137.0,
+          "mean_target_w": 108.5
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 160.0,
+            "target_power_w": 108.0,
+            "pi_integrator_w": 131.087,
+            "pi_reference_bpm": 139.983,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 157.0,
+            "target_power_w": 90.0,
+            "pi_integrator_w": 113.229,
+            "pi_reference_bpm": 134.3,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 142.0,
+            "target_power_w": 97.0,
+            "pi_integrator_w": 113.229,
+            "pi_reference_bpm": 130.67,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 136.0,
+            "target_power_w": 103.0,
+            "pi_integrator_w": 113.229,
+            "pi_reference_bpm": 130.316,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 131.0,
+            "target_power_w": 109.0,
+            "pi_integrator_w": 113.229,
+            "pi_reference_bpm": 130.149,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 131.0,
+            "target_power_w": 111.0,
+            "pi_integrator_w": 113.108,
+            "pi_reference_bpm": 130.034,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 140.0
+      },
+      {
+        "time_s": 3040.0,
+        "target_bpm": 140.0,
+        "available_s": 483.0,
+        "start_hr": 131.0,
+        "start_integrator_w": 112.327,
+        "settle_2_for_30_s": 76.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 3.27,
+          "bias_bpm": -2.89,
+          "below_target_bpm_s": 554.0,
+          "above_target_bpm_s": 34.0,
+          "within_2_pct": 57.8,
+          "within_3_pct": 62.8,
+          "min_hr": 131.0,
+          "max_hr": 142.0,
+          "mean_target_w": 131.6
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 5.8,
+          "bias_bpm": -5.8,
+          "below_target_bpm_s": 522.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 15.6,
+          "within_3_pct": 25.6,
+          "min_hr": 131.0,
+          "max_hr": 140.0,
+          "mean_target_w": 132.9
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 3.39,
+          "bias_bpm": -1.23,
+          "below_target_bpm_s": 554.0,
+          "above_target_bpm_s": 259.0,
+          "within_2_pct": 43.8,
+          "within_3_pct": 54.6,
+          "min_hr": 131.0,
+          "max_hr": 145.0,
+          "mean_target_w": 129.3
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 1.94,
+          "bias_bpm": 1.51,
+          "below_target_bpm_s": 32.0,
+          "above_target_bpm_s": 259.0,
+          "within_2_pct": 60.7,
+          "within_3_pct": 72.0,
+          "min_hr": 138.0,
+          "max_hr": 145.0,
+          "mean_target_w": 127.1
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 131.0,
+            "target_power_w": 110.0,
+            "pi_integrator_w": 112.327,
+            "pi_reference_bpm": 130.02,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 132.0,
+            "target_power_w": 138.0,
+            "pi_integrator_w": 130.137,
+            "pi_reference_bpm": 135.702,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 135.0,
+            "target_power_w": 136.0,
+            "pi_integrator_w": 130.137,
+            "pi_reference_bpm": 139.331,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 140.0,
+            "target_power_w": 129.0,
+            "pi_integrator_w": 130.137,
+            "pi_reference_bpm": 139.685,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 139.0,
+            "target_power_w": 131.0,
+            "pi_integrator_w": 130.137,
+            "pi_reference_bpm": 139.852,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 142.0,
+            "target_power_w": 127.0,
+            "pi_integrator_w": 129.926,
+            "pi_reference_bpm": 139.966,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "240": {
+            "heart_rate": 144.0,
+            "target_power_w": 119.0,
+            "pi_integrator_w": 124.644,
+            "pi_reference_bpm": 139.993,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 130.0
+      },
+      {
+        "time_s": 3958.0,
+        "target_bpm": 130.0,
+        "available_s": 182.0,
+        "start_hr": 138.0,
+        "start_integrator_w": 106.09,
+        "settle_2_for_30_s": null,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 4.77,
+          "bias_bpm": -3.18,
+          "below_target_bpm_s": 715.0,
+          "above_target_bpm_s": 143.0,
+          "within_2_pct": 20.6,
+          "within_3_pct": 31.7,
+          "min_hr": 122.0,
+          "max_hr": 138.0,
+          "mean_target_w": 98.3
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 3.26,
+          "bias_bpm": -0.08,
+          "below_target_bpm_s": 150.0,
+          "above_target_bpm_s": 143.0,
+          "within_2_pct": 41.1,
+          "within_3_pct": 63.3,
+          "min_hr": 124.0,
+          "max_hr": 138.0,
+          "mean_target_w": 93.8
+        },
+        "first_240": {
+          "seconds": 182.0,
+          "mae_bpm": 4.78,
+          "bias_bpm": -3.21,
+          "below_target_bpm_s": 727.0,
+          "above_target_bpm_s": 143.0,
+          "within_2_pct": 20.3,
+          "within_3_pct": 31.3,
+          "min_hr": 122.0,
+          "max_hr": 138.0,
+          "mean_target_w": 98.4
+        },
+        "late_90_240": {
+          "seconds": 92.0,
+          "mae_bpm": 6.27,
+          "bias_bpm": -6.27,
+          "below_target_bpm_s": 577.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 0.0,
+          "within_3_pct": 0.0,
+          "min_hr": 122.0,
+          "max_hr": 125.0,
+          "mean_target_w": 102.8
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 138.0,
+            "target_power_w": 109.0,
+            "pi_integrator_w": 106.09,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 133.0,
+            "target_power_w": 87.0,
+            "pi_integrator_w": 88.292,
+            "pi_reference_bpm": 134.547,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 127.0,
+            "target_power_w": 96.0,
+            "pi_integrator_w": 88.292,
+            "pi_reference_bpm": 130.691,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 124.0,
+            "target_power_w": 99.0,
+            "pi_integrator_w": 88.292,
+            "pi_reference_bpm": 130.326,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "120": {
+            "heart_rate": 124.0,
+            "target_power_w": 100.0,
+            "pi_integrator_w": 88.292,
+            "pi_reference_bpm": 130.153,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "180": {
+            "heart_rate": 124.0,
+            "target_power_w": 108.0,
+            "pi_integrator_w": 99.269,
+            "pi_reference_bpm": 130.034,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 140.0
+      },
+      {
+        "time_s": 4140.0,
+        "target_bpm": 120.0,
+        "available_s": 112.0,
+        "start_hr": 124.0,
+        "start_integrator_w": 99.578,
+        "settle_2_for_30_s": 35.0,
+        "first_180": {
+          "seconds": 112.0,
+          "mae_bpm": 1.66,
+          "bias_bpm": 1.16,
+          "below_target_bpm_s": 28.0,
+          "above_target_bpm_s": 158.0,
+          "within_2_pct": 68.8,
+          "within_3_pct": 81.2,
+          "min_hr": 119.0,
+          "max_hr": 126.0,
+          "mean_target_w": 85.9
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 2.01,
+          "bias_bpm": 1.5,
+          "below_target_bpm_s": 23.0,
+          "above_target_bpm_s": 158.0,
+          "within_2_pct": 61.1,
+          "within_3_pct": 76.7,
+          "min_hr": 119.0,
+          "max_hr": 126.0,
+          "mean_target_w": 86.3
+        },
+        "first_240": {
+          "seconds": 112.0,
+          "mae_bpm": 1.66,
+          "bias_bpm": 1.16,
+          "below_target_bpm_s": 28.0,
+          "above_target_bpm_s": 158.0,
+          "within_2_pct": 68.8,
+          "within_3_pct": 81.2,
+          "min_hr": 119.0,
+          "max_hr": 126.0,
+          "mean_target_w": 85.9
+        },
+        "late_90_240": {
+          "seconds": 22.0,
+          "mae_bpm": 0.23,
+          "bias_bpm": -0.23,
+          "below_target_bpm_s": 5.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 100.0,
+          "within_3_pct": 100.0,
+          "min_hr": 119.0,
+          "max_hr": 120.0,
+          "mean_target_w": 84.3
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 124.0,
+            "target_power_w": 109.0,
+            "pi_integrator_w": 99.578,
+            "pi_reference_bpm": 130.032,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "20": {
+            "heart_rate": 126.0,
+            "target_power_w": 76.0,
+            "pi_integrator_w": 81.884,
+            "pi_reference_bpm": 124.33,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "60": {
+            "heart_rate": 119.0,
+            "target_power_w": 87.0,
+            "pi_integrator_w": 81.884,
+            "pi_reference_bpm": 120.681,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          },
+          "90": {
+            "heart_rate": 120.0,
+            "target_power_w": 84.0,
+            "pi_integrator_w": 81.884,
+            "pi_reference_bpm": 120.329,
+            "pi_compensation_bpm": null,
+            "pi_error_bpm": null
+          }
+        },
+        "old_target_bpm": 130.0
+      }
+    ]
+  },
+  {
+    "file": "workout-2026-12-26-19-40.csv",
+    "algorithm": [
+      "pi_v2"
+    ],
+    "settings": {
+      "pi_gain_w_bpm": [
+        "2"
+      ],
+      "pi_ti_s": [
+        "60"
+      ],
+      "min_power_w": [
+        "60"
+      ],
+      "max_power_w": [
+        "250"
+      ],
+      "safety_hr_bpm": [
+        "170"
+      ]
+    },
+    "v3_settings": {
+      "pi_revision": [
+        ""
+      ],
+      "pi_model_gain_bpm_w": [
+        ""
+      ],
+      "pi_model_delay_s": [
+        ""
+      ],
+      "pi_model_tau_s": [
+        ""
+      ],
+      "pi_recovery_hold_s": [
+        ""
+      ],
+      "pi_recovery_timeout_s": [
+        ""
+      ],
+      "pi_recovery_slow_rate": [
+        ""
+      ],
+      "pi_recovery_band_bpm": [
+        ""
+      ],
+      "pi_recovery_trend_limit_bpm_s": [
+        ""
+      ],
+      "pi_recovery_stable_s": [
+        ""
+      ],
+      "pi_recovery_floor_s": [
+        ""
+      ]
+    },
+    "end_s": 4216.0,
+    "max_hr_signal_age_s": 1.611,
+    "max_measured_hr": 164.0,
+    "all_auto_seated": {
+      "seconds": 3828.0,
+      "mae_bpm": 2.99,
+      "bias_bpm": 0.66,
+      "below_target_bpm_s": 4459.0,
+      "above_target_bpm_s": 6987.0,
+      "within_2_pct": 61.3,
+      "within_3_pct": 73.0,
+      "min_hr": 116.0,
+      "max_hr": 164.0,
+      "mean_target_w": 125.4
+    },
+    "stable_140_after_180_s": {
+      "seconds": 2385.0,
+      "mae_bpm": 1.58,
+      "bias_bpm": 0.33,
+      "below_target_bpm_s": 1485.0,
+      "above_target_bpm_s": 2275.0,
+      "within_2_pct": 76.0,
+      "within_3_pct": 88.4,
+      "min_hr": 135.0,
+      "max_hr": 145.0,
+      "mean_target_w": 130.9
+    },
+    "initial_140_common_180_700_s": {
+      "seconds": 520.0,
+      "mae_bpm": 1.17,
+      "bias_bpm": 0.23,
+      "below_target_bpm_s": 243.0,
+      "above_target_bpm_s": 365.0,
+      "within_2_pct": 88.1,
+      "within_3_pct": 96.0,
+      "min_hr": 137.0,
+      "max_hr": 144.0,
+      "mean_target_w": 128.6
+    },
+    "returns": [
+      {
+        "time_s": 1398.0,
+        "target_bpm": 140.0,
+        "available_s": 697.0,
+        "start_hr": 161.0,
+        "start_integrator_w": 124.857,
+        "settle_2_for_30_s": 212.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 8.35,
+          "bias_bpm": 2.45,
+          "below_target_bpm_s": 531.0,
+          "above_target_bpm_s": 972.0,
+          "within_2_pct": 10.6,
+          "within_3_pct": 15.0,
+          "min_hr": 133.0,
+          "max_hr": 162.0,
+          "mean_target_w": 123.2
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 11.07,
+          "bias_bpm": 10.53,
+          "below_target_bpm_s": 24.0,
+          "above_target_bpm_s": 972.0,
+          "within_2_pct": 21.1,
+          "within_3_pct": 27.8,
+          "min_hr": 137.0,
+          "max_hr": 162.0,
+          "mean_target_w": 111.5
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 6.8,
+          "bias_bpm": 1.35,
+          "below_target_bpm_s": 654.0,
+          "above_target_bpm_s": 979.0,
+          "within_2_pct": 19.6,
+          "within_3_pct": 30.8,
+          "min_hr": 133.0,
+          "max_hr": 162.0,
+          "mean_target_w": 127.0
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 4.25,
+          "bias_bpm": -4.15,
+          "below_target_bpm_s": 630.0,
+          "above_target_bpm_s": 7.0,
+          "within_2_pct": 18.7,
+          "within_3_pct": 32.7,
+          "min_hr": 133.0,
+          "max_hr": 141.0,
+          "mean_target_w": 136.3
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 161.0,
+            "target_power_w": 103.0,
+            "pi_integrator_w": 124.857,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 2.28,
+            "pi_error_bpm": -22.88
+          },
+          "20": {
+            "heart_rate": 160.0,
+            "target_power_w": 110.0,
+            "pi_integrator_w": 124.772,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -12.759,
+            "pi_error_bpm": -7.241
+          },
+          "60": {
+            "heart_rate": 145.0,
+            "target_power_w": 117.0,
+            "pi_integrator_w": 121.652,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -2.638,
+            "pi_error_bpm": -2.362
+          },
+          "90": {
+            "heart_rate": 137.0,
+            "target_power_w": 125.0,
+            "pi_integrator_w": 121.656,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.775,
+            "pi_error_bpm": 1.825
+          },
+          "120": {
+            "heart_rate": 133.0,
+            "target_power_w": 135.0,
+            "pi_integrator_w": 125.346,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 2.211,
+            "pi_error_bpm": 4.789
+          },
+          "180": {
+            "heart_rate": 136.0,
+            "target_power_w": 139.0,
+            "pi_integrator_w": 133.213,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 1.023,
+            "pi_error_bpm": 2.977
+          },
+          "240": {
+            "heart_rate": 140.0,
+            "target_power_w": 136.0,
+            "pi_integrator_w": 135.998,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -0.433,
+            "pi_error_bpm": -0.167
+          }
+        },
+        "stand_duration_s": 66.0,
+        "pre_stand": {
+          "seconds": 60.0,
+          "mae_bpm": 1.8,
+          "bias_bpm": 1.8,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 108.0,
+          "within_2_pct": 85.0,
+          "within_3_pct": 100.0,
+          "min_hr": 141.0,
+          "max_hr": 143.0,
+          "mean_target_w": 123.8
+        }
+      },
+      {
+        "time_s": 2160.0,
+        "target_bpm": 140.0,
+        "available_s": 610.0,
+        "start_hr": 159.0,
+        "start_integrator_w": 141.539,
+        "settle_2_for_30_s": 62.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 4.19,
+          "bias_bpm": 3.88,
+          "below_target_bpm_s": 28.0,
+          "above_target_bpm_s": 726.0,
+          "within_2_pct": 65.6,
+          "within_3_pct": 66.7,
+          "min_hr": 139.0,
+          "max_hr": 159.0,
+          "mean_target_w": 134.6
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 7.72,
+          "bias_bpm": 7.72,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 695.0,
+          "within_2_pct": 31.1,
+          "within_3_pct": 33.3,
+          "min_hr": 141.0,
+          "max_hr": 159.0,
+          "mean_target_w": 130.9
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 3.37,
+          "bias_bpm": 2.74,
+          "below_target_bpm_s": 75.0,
+          "above_target_bpm_s": 733.0,
+          "within_2_pct": 74.2,
+          "within_3_pct": 75.0,
+          "min_hr": 138.0,
+          "max_hr": 159.0,
+          "mean_target_w": 136.0
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 0.75,
+          "bias_bpm": -0.25,
+          "below_target_bpm_s": 75.0,
+          "above_target_bpm_s": 38.0,
+          "within_2_pct": 100.0,
+          "within_3_pct": 100.0,
+          "min_hr": 138.0,
+          "max_hr": 141.0,
+          "mean_target_w": 139.1
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 159.0,
+            "target_power_w": 118.0,
+            "pi_integrator_w": 141.539,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 1.338,
+            "pi_error_bpm": -19.338
+          },
+          "20": {
+            "heart_rate": 154.0,
+            "target_power_w": 132.0,
+            "pi_integrator_w": 141.481,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -9.433,
+            "pi_error_bpm": -4.967
+          },
+          "60": {
+            "heart_rate": 143.0,
+            "target_power_w": 135.0,
+            "pi_integrator_w": 139.508,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -1.799,
+            "pi_error_bpm": -2.201
+          },
+          "90": {
+            "heart_rate": 141.0,
+            "target_power_w": 137.0,
+            "pi_integrator_w": 139.102,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -0.001,
+            "pi_error_bpm": -0.999
+          },
+          "120": {
+            "heart_rate": 139.0,
+            "target_power_w": 140.0,
+            "pi_integrator_w": 138.629,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.226,
+            "pi_error_bpm": 0.774
+          },
+          "180": {
+            "heart_rate": 139.0,
+            "target_power_w": 140.0,
+            "pi_integrator_w": 138.525,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.014,
+            "pi_error_bpm": 0.586
+          },
+          "240": {
+            "heart_rate": 141.0,
+            "target_power_w": 139.0,
+            "pi_integrator_w": 139.404,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -0.165,
+            "pi_error_bpm": -0.435
+          }
+        },
+        "stand_duration_s": 65.0,
+        "pre_stand": {
+          "seconds": 60.0,
+          "mae_bpm": 0.62,
+          "bias_bpm": 0.05,
+          "below_target_bpm_s": 17.0,
+          "above_target_bpm_s": 20.0,
+          "within_2_pct": 100.0,
+          "within_3_pct": 100.0,
+          "min_hr": 139.0,
+          "max_hr": 141.0,
+          "mean_target_w": 141.6
+        }
+      },
+      {
+        "time_s": 2835.0,
+        "target_bpm": 140.0,
+        "available_s": 662.0,
+        "start_hr": 161.0,
+        "start_integrator_w": 117.236,
+        "settle_2_for_30_s": 199.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 7.75,
+          "bias_bpm": 1.95,
+          "below_target_bpm_s": 522.0,
+          "above_target_bpm_s": 873.0,
+          "within_2_pct": 10.6,
+          "within_3_pct": 20.6,
+          "min_hr": 133.0,
+          "max_hr": 161.0,
+          "mean_target_w": 118.6
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 10.08,
+          "bias_bpm": 9.32,
+          "below_target_bpm_s": 34.0,
+          "above_target_bpm_s": 873.0,
+          "within_2_pct": 21.1,
+          "within_3_pct": 27.8,
+          "min_hr": 136.0,
+          "max_hr": 161.0,
+          "mean_target_w": 107.6
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 6.26,
+          "bias_bpm": 1.01,
+          "below_target_bpm_s": 630.0,
+          "above_target_bpm_s": 873.0,
+          "within_2_pct": 28.3,
+          "within_3_pct": 40.4,
+          "min_hr": 133.0,
+          "max_hr": 161.0,
+          "mean_target_w": 121.8
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 3.97,
+          "bias_bpm": -3.97,
+          "below_target_bpm_s": 596.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 32.7,
+          "within_3_pct": 48.0,
+          "min_hr": 133.0,
+          "max_hr": 140.0,
+          "mean_target_w": 130.4
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 161.0,
+            "target_power_w": 96.0,
+            "pi_integrator_w": 117.236,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 2.721,
+            "pi_error_bpm": -22.921
+          },
+          "20": {
+            "heart_rate": 158.0,
+            "target_power_w": 108.0,
+            "pi_integrator_w": 117.236,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -14.025,
+            "pi_error_bpm": -4.475
+          },
+          "60": {
+            "heart_rate": 144.0,
+            "target_power_w": 112.0,
+            "pi_integrator_w": 115.085,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -3.028,
+            "pi_error_bpm": -1.572
+          },
+          "90": {
+            "heart_rate": 136.0,
+            "target_power_w": 122.0,
+            "pi_integrator_w": 115.464,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.495,
+            "pi_error_bpm": 3.105
+          },
+          "120": {
+            "heart_rate": 133.0,
+            "target_power_w": 130.0,
+            "pi_integrator_w": 119.837,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 2.054,
+            "pi_error_bpm": 4.946
+          },
+          "180": {
+            "heart_rate": 137.0,
+            "target_power_w": 132.0,
+            "pi_integrator_w": 127.271,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.71,
+            "pi_error_bpm": 2.49
+          },
+          "240": {
+            "heart_rate": 139.0,
+            "target_power_w": 132.0,
+            "pi_integrator_w": 130.162,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.552,
+            "pi_error_bpm": 1.048
+          }
+        },
+        "stand_duration_s": 65.0,
+        "pre_stand": {
+          "seconds": 60.0,
+          "mae_bpm": 1.43,
+          "bias_bpm": 1.43,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 86.0,
+          "within_2_pct": 81.7,
+          "within_3_pct": 90.0,
+          "min_hr": 140.0,
+          "max_hr": 144.0,
+          "mean_target_w": 116.4
+        }
+      },
+      {
+        "time_s": 3560.0,
+        "target_bpm": 140.0,
+        "available_s": 355.0,
+        "start_hr": 164.0,
+        "start_integrator_w": 125.787,
+        "settle_2_for_30_s": 67.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 6.67,
+          "bias_bpm": 3.91,
+          "below_target_bpm_s": 249.0,
+          "above_target_bpm_s": 952.0,
+          "within_2_pct": 38.3,
+          "within_3_pct": 50.0,
+          "min_hr": 133.0,
+          "max_hr": 164.0,
+          "mean_target_w": 120.5
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 10.61,
+          "bias_bpm": 10.54,
+          "below_target_bpm_s": 3.0,
+          "above_target_bpm_s": 952.0,
+          "within_2_pct": 25.6,
+          "within_3_pct": 26.7,
+          "min_hr": 139.0,
+          "max_hr": 164.0,
+          "mean_target_w": 112.4
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 5.3,
+          "bias_bpm": 2.63,
+          "below_target_bpm_s": 321.0,
+          "above_target_bpm_s": 952.0,
+          "within_2_pct": 52.1,
+          "within_3_pct": 62.5,
+          "min_hr": 133.0,
+          "max_hr": 164.0,
+          "mean_target_w": 123.1
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 2.12,
+          "bias_bpm": -2.12,
+          "below_target_bpm_s": 318.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 68.0,
+          "within_3_pct": 84.0,
+          "min_hr": 133.0,
+          "max_hr": 140.0,
+          "mean_target_w": 129.5
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 164.0,
+            "target_power_w": 103.0,
+            "pi_integrator_w": 125.787,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 2.401,
+            "pi_error_bpm": -25.601
+          },
+          "20": {
+            "heart_rate": 159.0,
+            "target_power_w": 112.0,
+            "pi_integrator_w": 125.708,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -12.968,
+            "pi_error_bpm": -6.699
+          },
+          "60": {
+            "heart_rate": 144.0,
+            "target_power_w": 118.0,
+            "pi_integrator_w": 122.937,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -2.683,
+            "pi_error_bpm": -2.317
+          },
+          "90": {
+            "heart_rate": 140.0,
+            "target_power_w": 121.0,
+            "pi_integrator_w": 122.685,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.28,
+            "pi_error_bpm": -0.88
+          },
+          "120": {
+            "heart_rate": 138.0,
+            "target_power_w": 127.0,
+            "pi_integrator_w": 123.616,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.959,
+            "pi_error_bpm": 1.841
+          },
+          "180": {
+            "heart_rate": 138.0,
+            "target_power_w": 131.0,
+            "pi_integrator_w": 128.062,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.213,
+            "pi_error_bpm": 1.587
+          },
+          "240": {
+            "heart_rate": 137.0,
+            "target_power_w": 135.0,
+            "pi_integrator_w": 129.94,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": 0.204,
+            "pi_error_bpm": 2.796
+          }
+        },
+        "stand_duration_s": 63.0,
+        "pre_stand": {
+          "seconds": 60.0,
+          "mae_bpm": 2.7,
+          "bias_bpm": 2.67,
+          "below_target_bpm_s": 1.0,
+          "above_target_bpm_s": 161.0,
+          "within_2_pct": 41.7,
+          "within_3_pct": 61.7,
+          "min_hr": 139.0,
+          "max_hr": 145.0,
+          "mean_target_w": 124.5
+        }
+      }
+    ],
+    "target_changes": [
+      {
+        "time_s": 225.0,
+        "target_bpm": 130.0,
+        "available_s": 146.0,
+        "start_hr": 118.0,
+        "start_integrator_w": 84.268,
+        "settle_2_for_30_s": null,
+        "first_180": {
+          "seconds": 146.0,
+          "mae_bpm": 5.07,
+          "bias_bpm": -5.07,
+          "below_target_bpm_s": 740.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 28.1,
+          "within_3_pct": 43.2,
+          "min_hr": 117.0,
+          "max_hr": 130.0,
+          "mean_target_w": 108.0
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 6.39,
+          "bias_bpm": -6.39,
+          "below_target_bpm_s": 575.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 21.1,
+          "within_3_pct": 35.6,
+          "min_hr": 117.0,
+          "max_hr": 130.0,
+          "mean_target_w": 107.0
+        },
+        "first_240": {
+          "seconds": 146.0,
+          "mae_bpm": 5.07,
+          "bias_bpm": -5.07,
+          "below_target_bpm_s": 740.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 28.1,
+          "within_3_pct": 43.2,
+          "min_hr": 117.0,
+          "max_hr": 130.0,
+          "mean_target_w": 108.0
+        },
+        "late_90_240": {
+          "seconds": 56.0,
+          "mae_bpm": 2.95,
+          "bias_bpm": -2.95,
+          "below_target_bpm_s": 165.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 39.3,
+          "within_3_pct": 55.4,
+          "min_hr": 126.0,
+          "max_hr": 129.0,
+          "mean_target_w": 109.7
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 118.0,
+            "target_power_w": 87.0,
+            "pi_integrator_w": 84.268,
+            "pi_reference_bpm": 120.0,
+            "pi_compensation_bpm": 0.766,
+            "pi_error_bpm": 1.234
+          },
+          "20": {
+            "heart_rate": 120.0,
+            "target_power_w": 114.0,
+            "pi_integrator_w": 102.176,
+            "pi_reference_bpm": 125.689,
+            "pi_compensation_bpm": 4.194,
+            "pi_error_bpm": 1.495
+          },
+          "60": {
+            "heart_rate": 127.0,
+            "target_power_w": 106.0,
+            "pi_integrator_w": 102.985,
+            "pi_reference_bpm": 129.326,
+            "pi_compensation_bpm": 1.134,
+            "pi_error_bpm": 1.391
+          },
+          "90": {
+            "heart_rate": 128.0,
+            "target_power_w": 106.0,
+            "pi_integrator_w": 103.709,
+            "pi_reference_bpm": 129.683,
+            "pi_compensation_bpm": 0.027,
+            "pi_error_bpm": 1.256
+          },
+          "120": {
+            "heart_rate": 126.0,
+            "target_power_w": 111.0,
+            "pi_integrator_w": 106.082,
+            "pi_reference_bpm": 129.847,
+            "pi_compensation_bpm": 1.355,
+            "pi_error_bpm": 2.492
+          }
+        },
+        "old_target_bpm": 120.0
+      },
+      {
+        "time_s": 371.0,
+        "target_bpm": 140.0,
+        "available_s": 961.0,
+        "start_hr": 129.0,
+        "start_integrator_w": 107.317,
+        "settle_2_for_30_s": 119.0,
+        "first_180": {
+          "seconds": 180.0,
+          "mae_bpm": 3.74,
+          "bias_bpm": -3.62,
+          "below_target_bpm_s": 663.0,
+          "above_target_bpm_s": 11.0,
+          "within_2_pct": 55.0,
+          "within_3_pct": 64.4,
+          "min_hr": 129.0,
+          "max_hr": 142.0,
+          "mean_target_w": 130.0
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 6.02,
+          "bias_bpm": -6.02,
+          "below_target_bpm_s": 542.0,
+          "above_target_bpm_s": 0.0,
+          "within_2_pct": 16.7,
+          "within_3_pct": 28.9,
+          "min_hr": 129.0,
+          "max_hr": 139.0,
+          "mean_target_w": 129.7
+        },
+        "first_240": {
+          "seconds": 240.0,
+          "mae_bpm": 3.06,
+          "bias_bpm": -2.84,
+          "below_target_bpm_s": 708.0,
+          "above_target_bpm_s": 27.0,
+          "within_2_pct": 62.5,
+          "within_3_pct": 73.3,
+          "min_hr": 129.0,
+          "max_hr": 142.0,
+          "mean_target_w": 130.3
+        },
+        "late_90_240": {
+          "seconds": 150.0,
+          "mae_bpm": 1.29,
+          "bias_bpm": -0.93,
+          "below_target_bpm_s": 166.0,
+          "above_target_bpm_s": 27.0,
+          "within_2_pct": 90.0,
+          "within_3_pct": 100.0,
+          "min_hr": 137.0,
+          "max_hr": 142.0,
+          "mean_target_w": 130.7
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 129.0,
+            "target_power_w": 108.0,
+            "pi_integrator_w": 107.317,
+            "pi_reference_bpm": 129.92,
+            "pi_compensation_bpm": 0.364,
+            "pi_error_bpm": 0.557
+          },
+          "20": {
+            "heart_rate": 132.0,
+            "target_power_w": 134.0,
+            "pi_integrator_w": 125.195,
+            "pi_reference_bpm": 135.641,
+            "pi_compensation_bpm": 3.892,
+            "pi_error_bpm": -0.051
+          },
+          "60": {
+            "heart_rate": 136.0,
+            "target_power_w": 131.0,
+            "pi_integrator_w": 126.32,
+            "pi_reference_bpm": 139.308,
+            "pi_compensation_bpm": 1.662,
+            "pi_error_bpm": 2.246
+          },
+          "90": {
+            "heart_rate": 138.0,
+            "target_power_w": 131.0,
+            "pi_integrator_w": 127.52,
+            "pi_reference_bpm": 139.674,
+            "pi_compensation_bpm": 0.605,
+            "pi_error_bpm": 1.669
+          },
+          "120": {
+            "heart_rate": 138.0,
+            "target_power_w": 133.0,
+            "pi_integrator_w": 128.736,
+            "pi_reference_bpm": 139.847,
+            "pi_compensation_bpm": 0.477,
+            "pi_error_bpm": 1.969
+          },
+          "180": {
+            "heart_rate": 138.0,
+            "target_power_w": 131.0,
+            "pi_integrator_w": 129.819,
+            "pi_reference_bpm": 139.966,
+            "pi_compensation_bpm": 0.567,
+            "pi_error_bpm": 0.799
+          },
+          "240": {
+            "heart_rate": 142.0,
+            "target_power_w": 127.0,
+            "pi_integrator_w": 130.409,
+            "pi_reference_bpm": 139.992,
+            "pi_compensation_bpm": -0.343,
+            "pi_error_bpm": -1.665
+          }
+        },
+        "old_target_bpm": 130.0
+      },
+      {
+        "time_s": 3915.0,
+        "target_bpm": 130.0,
+        "available_s": 155.0,
+        "start_hr": 141.0,
+        "start_integrator_w": 129.77,
+        "settle_2_for_30_s": 50.0,
+        "first_180": {
+          "seconds": 155.0,
+          "mae_bpm": 2.97,
+          "bias_bpm": 2.14,
+          "below_target_bpm_s": 65.0,
+          "above_target_bpm_s": 396.0,
+          "within_2_pct": 67.7,
+          "within_3_pct": 69.7,
+          "min_hr": 128.0,
+          "max_hr": 142.0,
+          "mean_target_w": 112.7
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 4.42,
+          "bias_bpm": 4.27,
+          "below_target_bpm_s": 7.0,
+          "above_target_bpm_s": 391.0,
+          "within_2_pct": 44.4,
+          "within_3_pct": 47.8,
+          "min_hr": 129.0,
+          "max_hr": 142.0,
+          "mean_target_w": 111.0
+        },
+        "first_240": {
+          "seconds": 155.0,
+          "mae_bpm": 2.97,
+          "bias_bpm": 2.14,
+          "below_target_bpm_s": 65.0,
+          "above_target_bpm_s": 396.0,
+          "within_2_pct": 67.7,
+          "within_3_pct": 69.7,
+          "min_hr": 128.0,
+          "max_hr": 142.0,
+          "mean_target_w": 112.7
+        },
+        "late_90_240": {
+          "seconds": 65.0,
+          "mae_bpm": 0.97,
+          "bias_bpm": -0.82,
+          "below_target_bpm_s": 58.0,
+          "above_target_bpm_s": 5.0,
+          "within_2_pct": 100.0,
+          "within_3_pct": 100.0,
+          "min_hr": 128.0,
+          "max_hr": 131.0,
+          "mean_target_w": 114.9
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 141.0,
+            "target_power_w": 128.0,
+            "pi_integrator_w": 129.77,
+            "pi_reference_bpm": 140.0,
+            "pi_compensation_bpm": -0.147,
+            "pi_error_bpm": -0.853
+          },
+          "20": {
+            "heart_rate": 139.0,
+            "target_power_w": 102.0,
+            "pi_integrator_w": 111.885,
+            "pi_reference_bpm": 134.311,
+            "pi_compensation_bpm": -4.145,
+            "pi_error_bpm": -0.545
+          },
+          "60": {
+            "heart_rate": 131.0,
+            "target_power_w": 113.0,
+            "pi_integrator_w": 112.099,
+            "pi_reference_bpm": 130.674,
+            "pi_compensation_bpm": -0.811,
+            "pi_error_bpm": 0.485
+          },
+          "90": {
+            "heart_rate": 130.0,
+            "target_power_w": 113.0,
+            "pi_integrator_w": 112.767,
+            "pi_reference_bpm": 130.318,
+            "pi_compensation_bpm": 0.09,
+            "pi_error_bpm": 0.228
+          },
+          "120": {
+            "heart_rate": 128.0,
+            "target_power_w": 116.0,
+            "pi_integrator_w": 113.305,
+            "pi_reference_bpm": 130.15,
+            "pi_compensation_bpm": 0.13,
+            "pi_error_bpm": 1.419
+          }
+        },
+        "old_target_bpm": 140.0
+      },
+      {
+        "time_s": 4070.0,
+        "target_bpm": 120.0,
+        "available_s": 147.0,
+        "start_hr": 128.0,
+        "start_integrator_w": 114.441,
+        "settle_2_for_30_s": null,
+        "first_180": {
+          "seconds": 147.0,
+          "mae_bpm": 5.32,
+          "bias_bpm": 5.32,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 782.0,
+          "within_2_pct": 6.1,
+          "within_3_pct": 29.9,
+          "min_hr": 122.0,
+          "max_hr": 129.0,
+          "mean_target_w": 93.6
+        },
+        "first_90": {
+          "seconds": 90.0,
+          "mae_bpm": 6.7,
+          "bias_bpm": 6.7,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 603.0,
+          "within_2_pct": 0.0,
+          "within_3_pct": 4.4,
+          "min_hr": 123.0,
+          "max_hr": 129.0,
+          "mean_target_w": 95.3
+        },
+        "first_240": {
+          "seconds": 147.0,
+          "mae_bpm": 5.32,
+          "bias_bpm": 5.32,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 782.0,
+          "within_2_pct": 6.1,
+          "within_3_pct": 29.9,
+          "min_hr": 122.0,
+          "max_hr": 129.0,
+          "mean_target_w": 93.6
+        },
+        "late_90_240": {
+          "seconds": 57.0,
+          "mae_bpm": 3.14,
+          "bias_bpm": 3.14,
+          "below_target_bpm_s": 0.0,
+          "above_target_bpm_s": 179.0,
+          "within_2_pct": 15.8,
+          "within_3_pct": 70.2,
+          "min_hr": 122.0,
+          "max_hr": 124.0,
+          "mean_target_w": 90.9
+        },
+        "samples": {
+          "0": {
+            "heart_rate": 128.0,
+            "target_power_w": 117.0,
+            "pi_integrator_w": 114.441,
+            "pi_reference_bpm": 130.062,
+            "pi_compensation_bpm": 0.157,
+            "pi_error_bpm": 1.506
+          },
+          "20": {
+            "heart_rate": 129.0,
+            "target_power_w": 91.0,
+            "pi_integrator_w": 100.57,
+            "pi_reference_bpm": 124.765,
+            "pi_compensation_bpm": -3.162,
+            "pi_error_bpm": -1.073
+          },
+          "60": {
+            "heart_rate": 126.0,
+            "target_power_w": 92.0,
+            "pi_integrator_w": 99.143,
+            "pi_reference_bpm": 121.066,
+            "pi_compensation_bpm": -1.665,
+            "pi_error_bpm": -3.669
+          },
+          "90": {
+            "heart_rate": 123.0,
+            "target_power_w": 94.0,
+            "pi_integrator_w": 96.859,
+            "pi_reference_bpm": 120.502,
+            "pi_compensation_bpm": -1.012,
+            "pi_error_bpm": -1.486
+          },
+          "120": {
+            "heart_rate": 122.0,
+            "target_power_w": 93.0,
+            "pi_integrator_w": 94.841,
+            "pi_reference_bpm": 120.237,
+            "pi_compensation_bpm": -0.937,
+            "pi_error_bpm": -0.826
+          }
+        },
+        "old_target_bpm": 130.0
+      }
+    ]
+  }
+]

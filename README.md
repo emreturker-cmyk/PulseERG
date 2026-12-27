@@ -1,5 +1,10 @@
 # PulseERG
 
+Controller versions and recorded ride decisions: [CONTROLLERS.md](CONTROLLERS.md)
+and [CONTROLLER_HISTORY.md](CONTROLLER_HISTORY.md). **PI v3 (trend-aware recovery)**
+is available in Settings → Heart-rate controller. V3.0.0 awaits real-ride
+validation; saved controller selections are preserved, so select V3 explicitly.
+
 **Heart-rate-driven ERG control for smart trainers — right in your browser.**
 
 PulseERG connects to your Bluetooth smart trainer and heart-rate strap and adjusts trainer power so your heart rate settles at the target you choose. It also runs Zwift `.zwo` workouts, gives you a cadence metronome and a one-tap "stand up" break, counts calories and exports your ride as a `.fit` file.
