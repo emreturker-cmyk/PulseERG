@@ -240,7 +240,7 @@ input[type=range]{width:100%;margin-top:12px;accent-color:var(--pw)}
     <label><span data-i="l_warm">Warm-up (min, fixed power)</span><input type="number" id="warm" value="5" min="0" max="30"></label>
     <label><span data-i="l_intv">Adjust interval (s)</span><input type="number" id="intv" value="5" min="3" max="60"></label>
     <label><span data-i="l_zoomMin">Chart zoom window (min)</span><input type="number" id="zoomMin" value="5" min="1" max="20"></label>
-    <label><span data-i="l_algo">Heart-rate controller</span><select id="algo"><option value="pi_v3_1" selected data-i="algo_v31">PI v3.1 (early braking)</option><option value="pi_v3" data-i="algo_v3">PI v3 (trend-aware recovery)</option><option value="pi_v2" data-i="algo_v2">PI v2 (adaptive recovery)</option><option value="pi" data-i="algo_v1">PI v1 (original)</option><option value="classic">Classic</option></select></label>
+    <label><span data-i="l_algo">Heart-rate controller</span><select id="algo"><option value="pi_v3_2" selected data-i="algo_v32">PI v3.2 (confirmed recovery)</option><option value="pi_v3_1" data-i="algo_v31">PI v3.1 (early braking)</option><option value="pi_v3" data-i="algo_v3">PI v3 (trend-aware recovery)</option><option value="pi_v2" data-i="algo_v2">PI v2 (adaptive recovery)</option><option value="pi" data-i="algo_v1">PI v1 (original)</option><option value="classic">Classic</option></select></label>
     <label><span data-i="l_piKc">PI: gain Kc (W/bpm)</span><input type="number" id="piKc" value="2" min="0.5" max="4" step="0.1"></label>
     <label><span data-i="l_piTi">PI: integral time Ti (s)</span><input type="number" id="piTi" value="60" min="20" max="200"></label>
     <label><span data-i="l_kp">Gain (W/bpm)</span><input type="number" id="kp" value="1" min="0.1" max="5" step="0.1"></label>
@@ -323,7 +323,7 @@ const I18N = {
     s_chart:'Chart', lg_hr:'heart rate', lg_hr_target:'target HR ±5 bpm', lg_pw:'power', lg_tg:'target power', b_fit:'Download FIT', b_csv:'Download CSV',
     s_settings:'Settings', l_lang:'Language', l_hrMax:'Safety heart-rate limit (bpm)', l_startP:'Start power (W)',
     l_minP:'Min power (W)', l_maxP:'Max power (W)', l_warm:'Warm-up (min, fixed power)', l_intv:'Adjust interval (s)',
-    algo_v31:'PI v3.1 (early braking)', algo_v3:'PI v3 (trend-aware recovery)', algo_v2:'PI v2 (adaptive recovery)', algo_v1:'PI v1 (original)', b_cad:'Connect cadence sensor', cad_source:'Cadence source: {s}', cad_sensor:'Cadence sensor', cad_trainer:'Trainer', cad_none:'No current data', m_cad_fail:'Cadence sensor connection failed: {e}', l_algo:'Heart-rate controller', l_piKc:'PI: gain Kc (W/bpm)', l_piTi:'PI: integral time Ti (s)', l_kp:'Classic: gain (W/bpm)', l_step:'Classic: max step (W)', l_dead:'Classic: dead band (± bpm)', l_standW:'Stand-up power (W)',
+    algo_v32:'PI v3.2 (confirmed recovery)', algo_v31:'PI v3.1 (early braking)', algo_v3:'PI v3 (trend-aware recovery)', algo_v2:'PI v2 (adaptive recovery)', algo_v1:'PI v1 (original)', b_cad:'Connect cadence sensor', cad_source:'Cadence source: {s}', cad_sensor:'Cadence sensor', cad_trainer:'Trainer', cad_none:'No current data', m_cad_fail:'Cadence sensor connection failed: {e}', l_algo:'Heart-rate controller', l_piKc:'PI: gain Kc (W/bpm)', l_piTi:'PI: integral time Ti (s)', l_kp:'Classic: gain (W/bpm)', l_step:'Classic: max step (W)', l_dead:'Classic: dead band (± bpm)', l_standW:'Stand-up power (W)',
     l_standRpm:'Stand-up cadence (rpm)', l_standDur:'Auto return (s, 0 = manual)', l_eff:'Calorie efficiency (%)',
     s_conn:'Connections', b_tr:'Connect trainer', b_hr:'Connect heart-rate strap', c_off:'not connected',
     c_lost:'connection lost', hr_strap:'Heart-rate strap',
@@ -383,7 +383,7 @@ const I18N = {
     s_chart:'Grafik', lg_hr:'nabız', lg_hr_target:'hedef nabız ±5 bpm', lg_pw:'güç', lg_tg:'hedef güç', b_fit:'FIT indir', b_csv:'CSV indir',
     s_settings:'Ayarlar', l_lang:'Dil', l_hrMax:'Güvenlik üst sınırı (bpm)', l_startP:'Başlangıç gücü (W)',
     l_minP:'Min güç (W)', l_maxP:'Max güç (W)', l_warm:'Isınma (dk, güç sabit)', l_intv:'Ayar aralığı (sn)',
-    algo_v31:'PI v3.1 (erken frenleme)', algo_v3:'PI v3 (eğilime göre toparlanma)', algo_v2:'PI v2 (uyarlamalı toparlanma)', algo_v1:'PI v1 (orijinal)', b_cad:'Kadans sensörü bağla', cad_source:'Kadans kaynağı: {s}', cad_sensor:'Kadans sensörü', cad_trainer:'Trainer', cad_none:'Güncel veri yok', m_cad_fail:'Kadans sensörü bağlanamadı: {e}', l_algo:'Nabız kontrolcüsü', l_piKc:'PI: kazanç Kc (W/bpm)', l_piTi:'PI: integral süresi Ti (sn)', l_kp:'Klasik: kazanç (W/bpm)', l_step:'Klasik: maks. adım (W)', l_dead:'Klasik: ölü bölge (± bpm)', l_standW:'Ayağa kalkma gücü (W)',
+    algo_v32:'PI v3.2 (teyitli toparlanma)', algo_v31:'PI v3.1 (erken frenleme)', algo_v3:'PI v3 (eğilime göre toparlanma)', algo_v2:'PI v2 (uyarlamalı toparlanma)', algo_v1:'PI v1 (orijinal)', b_cad:'Kadans sensörü bağla', cad_source:'Kadans kaynağı: {s}', cad_sensor:'Kadans sensörü', cad_trainer:'Trainer', cad_none:'Güncel veri yok', m_cad_fail:'Kadans sensörü bağlanamadı: {e}', l_algo:'Nabız kontrolcüsü', l_piKc:'PI: kazanç Kc (W/bpm)', l_piTi:'PI: integral süresi Ti (sn)', l_kp:'Klasik: kazanç (W/bpm)', l_step:'Klasik: maks. adım (W)', l_dead:'Klasik: ölü bölge (± bpm)', l_standW:'Ayağa kalkma gücü (W)',
     l_standRpm:'Ayağa kalkma kadansı (rpm)', l_standDur:'Otomatik dönüş (sn, 0 = elle)', l_eff:'Kalori için verimlilik (%)',
     s_conn:'Bağlantılar', b_tr:'Trainer bağla', b_hr:'Nabız bandı bağla', c_off:'bağlı değil',
     c_lost:'bağlantı koptu', hr_strap:'Nabız bandı',
@@ -468,7 +468,7 @@ try {
   if (saved.metAuto != null) $('metAuto').checked = saved.metAuto === '1';
 } catch (e) {}
 // Once per release, migrate old selections without resetting other user settings.
-const LATEST_CONTROLLER = 'pi_v3_1';
+const LATEST_CONTROLLER = 'pi_v3_2';
 function migrateControllerSelection() {
   let upgrade = true;
   try { upgrade = localStorage.getItem('pulseerg-controller-release') !== LATEST_CONTROLLER; } catch (e) {}
@@ -953,7 +953,8 @@ function setMode(m) {
 // Rough rider model from a test ride: 1 W = 0.56 bpm, 20 s delay, 40 s time constant.
 const HRM = { K: 0.56, delay: 20, tau: 40, boost: 0.5, boostS: 35, holdS: 120, floor: 0.85, floorS: 180 };
 const usePIv2 = () => $('algo').value === 'pi_v2';
-const usePIv31 = () => $('algo').value === 'pi_v3_1';
+const usePIv32 = () => $('algo').value === 'pi_v3_2';
+const usePIv31 = () => $('algo').value === 'pi_v3_1' || usePIv32();
 const usePIv3 = () => $('algo').value === 'pi_v3' || usePIv31();
 const usePI = () => $('algo').value !== 'classic';
 const ema = dt => 1 - Math.exp(-dt / HRM.tau);
@@ -1027,6 +1028,43 @@ const PI3 = Object.freeze({ revision: '3.0.0', holdS: 20, maxRecoveryS: 180,
   slowRate: 0.35, band: 2, trendLimit: 0.1, stableS: 10, floorS: 60 });
 // An experimental output-only aid; it never accumulates in the integrator.
 const PI31 = Object.freeze({ revision: '3.1.0', horizonS: 12, maxW: 10, windowBpm: 4, taperBpm: 2 });
+const PI32 = Object.freeze({ revision: '3.2.0', releaseWPerS: 0.25, confirmS: 30,
+  confirmBand: 1, confirmTrend: 0.05, quietS: 30, zeroW: 0.05 });
+function pi32Reset(P) {
+  P.brakeW = 0; P.brakeBase = null; P.brakeQuietSince = 0; P.confirmSince = 0;
+}
+function pi32Brake(P, now, dt, hr, trend, compensation, error, Kc, T, base) {
+  const request = pi31Brake(P, now, hr, trend, compensation, error, Kc, T);
+  const unsafe = ['inactive', 'no_trend', 'outside_window'].includes(request.reason)
+    || Math.abs(hr - T) >= PI31.windowBpm
+    || (request.watts === 0 && (trend > PI32.confirmTrend || hr > T + PI32.confirmBand));
+  if (unsafe) {
+    P.brakeW = 0; P.brakeBase = base;
+    return { ...request, watts: 0, requested: request.watts };
+  }
+  // A rising base PI output takes over the retained aid instead of stacking on top of it.
+  const absorbed = P.brakeBase == null ? 0 : Math.max(0, base - P.brakeBase);
+  const retained = Math.max(0, (P.brakeW || 0) - absorbed - PI32.releaseWPerS * dt);
+  P.brakeW = clamp(Math.max(request.watts, retained), 0, PI31.maxW);
+  P.brakeBase = base;
+  return { ...request, watts: P.brakeW, requested: request.watts,
+    reason: P.brakeW > request.watts + PI32.zeroW ? 'release_bridge' : request.reason };
+}
+function pi32Confirm(P, now, hr, trend, brake, T) {
+  if (T !== P.T) { P.confirmSince = 0; P.brakeQuietSince = 0; return; }
+  if (!(now < P.recoveryUntil)) return;
+  if (brake.watts <= PI32.zeroW) P.brakeQuietSince ||= now;
+  else P.brakeQuietSince = 0;
+  const stable = now >= P.holdUntil && brake.watts <= PI32.zeroW && trend != null
+    && Math.abs(hr - P.T) <= PI32.confirmBand && Math.abs(trend) < PI32.confirmTrend;
+  if (stable) P.confirmSince ||= now; else P.confirmSince = 0;
+  if (P.confirmSince && P.brakeQuietSince
+      && now - P.confirmSince >= PI32.confirmS * 1000
+      && now - P.brakeQuietSince >= PI32.quietS * 1000) {
+    P.holdUntil = now; P.floor = 0; P.floorUntil = 0;
+    pi3ClearRecovery(P, 'stable_confirmed');
+  }
+}
 function pi31Brake(P, now, hr, trend, compensation, error, Kc, T) {
   const off = reason => ({ watts: 0, reason, forecast: null });
   if (!(now < P.recoveryUntil) || now < P.holdUntil || T !== P.T) return off('inactive');
@@ -1044,6 +1082,7 @@ function pi31Brake(P, now, hr, trend, compensation, error, Kc, T) {
 function pi3ClearRecovery(P, reason) {
   P.recoveryUntil = 0; P.stableSince = 0;
   P.recoveryReason = reason;
+  if (usePIv32()) pi32Reset(P);
 }
 function pi3Trend(now) {
   const samples = S.hrBuf.filter(([ts]) => now - ts <= 24000 && ts <= now);
@@ -1055,10 +1094,12 @@ function pi3Trend(now) {
 function piControlV3(now) {
   if (!S.pi) piInit(S.target, now);
   const P = S.pi, dt = clamp((now - P.last) / 1000, 0, 5);
+  if (usePIv32() && now - P.last > 3000) { P.confirmSince = 0; P.brakeQuietSince = 0; }
   P.last = now;
   const recent = S.hrBuf.filter(([ts]) => now - ts <= 5000 && ts <= now);
   if (!recent.length) {
     P.stableSince = 0; P.integralReason = 'no_hr'; P.integralDelta = 0;
+    if (usePIv32()) pi32Reset(P);
     msg(t('m_no_hr_sig'), true); return;
   }
   const hr = recent.reduce((a, [, v]) => a + v, 0) / recent.length;
@@ -1079,7 +1120,7 @@ function piControlV3(now) {
   const e = P.r - (hr + compensation);
   const stable = trend != null && Math.abs(P.T - hr) <= PI3.band && Math.abs(trend) < PI3.trendLimit;
   // Never interpret hrTrend's insufficient-history zero as measured stability.
-  if (stable && (P.recoveryUntil || now < P.holdUntil)) {
+  if (stable && (P.recoveryUntil || now < P.holdUntil) && !(usePIv32() && P.recoveryUntil)) {
     P.stableSince ||= now;
     if (now - P.stableSince >= PI3.stableS * 1000
         && (!P.recoveryUntil || now >= P.holdUntil)) {
@@ -1088,11 +1129,14 @@ function piControlV3(now) {
     }
   } else P.stableSince = 0;
   if (P.recoveryUntil && now >= P.recoveryUntil) pi3ClearRecovery(P, 'timeout');
-  const recovering = now < P.recoveryUntil;
+  let recovering = now < P.recoveryUntil;
   // Keep V2's floor trajectory for the first V3 ride: don't confound learning with a higher floor.
   if (now < P.floorUntil) P.floor = P.floorStart * clamp((P.floorUntil - now) / (PI3.floorS * 1000), 0, 1);
   else P.floor = 0;
-  const brake = usePIv31() ? pi31Brake(P, now, hr, trend, compensation, e, Kc, T) : null;
+  const base = P.I + Kc * e + boost / HRM.K;
+  const brake = usePIv32() ? pi32Brake(P, now, dt, hr, trend, compensation, e, Kc, T, base)
+    : usePIv31() ? pi31Brake(P, now, hr, trend, compensation, e, Kc, T) : null;
+  if (usePIv32()) { pi32Confirm(P, now, hr, trend, brake, T); recovering = now < P.recoveryUntil; }
   const raw = P.I + Kc * e + boost / HRM.K + (brake?.watts ?? 0);
   const previousI = P.I;
   let rate = 1, reason = 'normal';
@@ -1109,6 +1153,7 @@ function piControlV3(now) {
   P.I = clamp(P.I + Kc * e * dt / Ti * rate, lo, hi);
   P.integralDelta = P.I - previousI; P.integralReason = reason; P.trend = trend;
   P.phase = now < P.holdUntil ? 'hold' : recovering ? 'recovery' : 'normal';
+  if (usePIv32() && recovering && P.confirmSince) P.phase = 'confirm';
   const want = clamp(Math.max(raw, now < P.floorUntil ? P.floor : 0), lo, hi);
   const slew = (now < P.slowUntil ? 1 : 2) * dt;
   P.out = clamp(P.out + clamp(want - P.out, -slew, slew), lo, hi);
@@ -1117,6 +1162,7 @@ function piControlV3(now) {
   S.hrDecision = { correction_w: Kc * e, desired_power_w: want, next_power_w: next,
     pi_hr_bpm: hr, pi_compensation_bpm: compensation, pi_error_bpm: e,
     pi_brake_w: brake?.watts ?? null, pi_brake_reason: brake?.reason ?? null, pi_brake_forecast_bpm: brake?.forecast ?? null,
+    pi_brake_requested_w: usePIv32() ? brake.requested : null,
     pi_raw_w: raw, pi_floor_binding: +(now < P.floorUntil && P.floor > raw && P.floor > lo),
     pi_power_limited: +(raw < lo || raw > hi), pi_slew_limited: +(Math.abs(want - P.out) > 0.001) };
   if (next !== S.target) setPower(next);
@@ -1234,7 +1280,9 @@ const HR_CSV_FIELDS = ['mode', 'target_hr_bpm', 'stand_active', 'metronome_activ
   'pi_recovery_trend_limit_bpm_s', 'pi_recovery_stable_s', 'pi_recovery_floor_s',
   'pi_raw_w', 'pi_floor_binding', 'pi_power_limited', 'pi_slew_limited',
   'pi_brake_w', 'pi_brake_reason', 'pi_brake_forecast_bpm', 'pi_brake_horizon_s',
-  'pi_brake_max_w', 'pi_brake_window_bpm', 'pi_brake_taper_bpm'];
+  'pi_brake_max_w', 'pi_brake_window_bpm', 'pi_brake_taper_bpm',
+  'pi_brake_requested_w', 'pi_brake_release_w_s', 'pi_confirm_band_bpm', 'pi_confirm_trend_bpm_s',
+  'pi_confirm_s', 'pi_brake_quiet_s', 'pi_confirm_remaining_s'];
 function hrDiagnostics(now) {
   const hr = avgHR(now), age = S.hrTs ? Math.max(0, (now - S.hrTs) / 1000) : null;
   const valid = hr != null && age != null && age <= 10;
@@ -1270,7 +1318,7 @@ function hrDiagnostics(now) {
     pi_hold_remaining_s: auto && usePI() ? round(Math.max(0, ((S.pi?.holdUntil ?? 0) - now) / 1000)) : null,
     pi_recovery_remaining_s: auto && usePI() ? round(Math.max(0, ((S.pi?.recoveryUntil ?? 0) - now) / 1000)) : null,
     cadence_source: S.cadSource ?? 'none',
-    pi_revision: auto && usePIv3() ? (usePIv31() ? PI31.revision : PI3.revision) : null,
+    pi_revision: auto && usePIv3() ? (usePIv32() ? PI32.revision : usePIv31() ? PI31.revision : PI3.revision) : null,
     pi_model_gain_bpm_w: auto && usePI() ? HRM.K : null,
     pi_model_delay_s: auto && usePI() ? HRM.delay : null,
     pi_model_tau_s: auto && usePI() ? HRM.tau : null,
@@ -1296,7 +1344,15 @@ function hrDiagnostics(now) {
     pi_brake_horizon_s: auto && usePIv31() ? PI31.horizonS : null,
     pi_brake_max_w: auto && usePIv31() ? PI31.maxW : null,
     pi_brake_window_bpm: auto && usePIv31() ? PI31.windowBpm : null,
-    pi_brake_taper_bpm: auto && usePIv31() ? PI31.taperBpm : null
+    pi_brake_taper_bpm: auto && usePIv31() ? PI31.taperBpm : null,
+    pi_brake_requested_w: round(S.hrDecision?.pi_brake_requested_w),
+    pi_brake_release_w_s: auto && usePIv32() ? PI32.releaseWPerS : null,
+    pi_confirm_band_bpm: auto && usePIv32() ? PI32.confirmBand : null,
+    pi_confirm_trend_bpm_s: auto && usePIv32() ? PI32.confirmTrend : null,
+    pi_confirm_s: auto && usePIv32() ? PI32.confirmS : null,
+    pi_brake_quiet_s: auto && usePIv32() ? PI32.quietS : null,
+    pi_confirm_remaining_s: auto && usePIv32() && S.pi?.recoveryUntil > now
+      ? round(S.pi.confirmSince ? Math.max(0, PI32.confirmS - (now - S.pi.confirmSince) / 1000) : PI32.confirmS) : null
   };
 }
 
@@ -1784,6 +1840,7 @@ function endStand(applyPower) {
         P.boostUntil = 0; P.recoveryReason = 'stand_return'; P.phase = 'hold';
         P.preStandPower = st.prev; P.preStandI = st.preI ?? P.I;
         P.returnPower = Math.round(P.floor);
+        if (usePIv32()) pi32Reset(P);
       }
       if (usePIv2()) {
         P.floorStart = P.floor; P.recoveryUntil = now + 90000;

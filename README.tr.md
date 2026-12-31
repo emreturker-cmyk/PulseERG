@@ -38,9 +38,11 @@ Tek bir HTML dosyasıdır: kurulum, hesap veya sunucu gerekmez. Verilerin cihaz�
 ## Nabıza göre mod nasıl çalışır
 
 **Kontrolcü sürümleri:** Ayarlar → Nabız kontrolcüsü bölümünde V1, V2 ve
-**PI v3 (eğilime göre toparlanma)** seçilebilir. V3.0.0, ayağa kalkma sonrası
-gereksiz integral azaltımını sınırlamak için hazırlanmıştır; gerçek sürüş
-doğrulaması bekleniyor. Kayıtlı seçiminiz korunur; V3 kullanmak için elle seçin.
+V3.0, V3.1 ve **PI v3.2 (teyitli toparlanma)** seçilebilir. Güncel varsayılan
+V3.2'dir; ilk açılışta eski kayıtlı kontrolcü seçimi otomatik V3.2'ye taşınır,
+diğer ayarlar korunur. V3.2 geçici desteği kademeli çeker ve desteksiz dengeyi
+teyit eder; gerçek sürüş doğrulaması bekleniyor.
+[Kadans açıklaması ve değişiklik notu](analysis/v32-2026-12-31-degisiklik-notu.md).
 Ayrıntılar: [kontrolcüler](CONTROLLERS.md), [sürüm günlüğü](CONTROLLER_HISTORY.md).
 
 Aşağıdaki ayar aralığı/ölü bölge adımları klasik kontrolcüye aittir; PI

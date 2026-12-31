@@ -1,9 +1,12 @@
 # PulseERG
 
 Controller versions and recorded ride decisions: [CONTROLLERS.md](CONTROLLERS.md)
-and [CONTROLLER_HISTORY.md](CONTROLLER_HISTORY.md). **PI v3 (trend-aware recovery)**
-is available in Settings → Heart-rate controller. V3.0.0 awaits real-ride
-validation; saved controller selections are preserved, so select V3 explicitly.
+and [CONTROLLER_HISTORY.md](CONTROLLER_HISTORY.md). **PI v3.2 (confirmed recovery)**
+is the latest default in Settings → Heart-rate controller. On the first launch
+of this release, older saved controller selections migrate to V3.2 while other
+settings are preserved. V3.2 adds a gradual support release and confirmation
+after support ends; real-ride validation is pending. Older controllers remain
+available for explicit comparisons.
 
 **Heart-rate-driven ERG control for smart trainers — right in your browser.**
 
